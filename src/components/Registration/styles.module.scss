@@ -420,3 +420,15 @@ $error: var(--m3-error, #ba1a1a);
     background: var(--m3-surface-container, #f3f3f3);
     gap: mui.$mui-unit;
 }
+
+.fixedPage {
+    border-style: solid;
+    background: color-mix(in srgb, var(--m3-on-surface, #1b1b1c) 4%, transparent);
+}
+
+.fixedPageHeader {
+    display: flex;
+    align-items: center;
+    color: $text;
+    gap: mui.$mui-unit * 1.5;
+}

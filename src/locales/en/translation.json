@@ -4986,7 +4986,6 @@
     "registration.page.remove": "Remove {{name}} (its blocks move to the page before)",
     "registration.add.label": "Add block",
     "registration.add.toPage": "Add block to {{name}}",
-    "registration.refusal.topicFirst": "Choosing the topic stays first: it decides which process applies.",
     "registration.refusal.order": "Not like this: the postcode has to come before the counselling centre it finds.",
     "registration.preview.label": "Phone preview",
     "registration.preview.page": "Page {{number}} of {{total}}",
@@ -5010,5 +5009,8 @@
     "registration.discard.keep": "Keep editing",
     "registration.process.unsaved": "Unsaved changes",
     "registration.process.saved": "Everything saved",
-    "registration.page.preview": "Show {{name}} in the preview"
+    "registration.page.preview": "Show {{name}} in the preview",
+    "registration.page.topicTitle": "Page 1: choose a topic",
+    "registration.page.topicHelp": "Fixed for every process. The chosen topic decides which process follows, so nothing else sits on this page.",
+    "registration.refusal.topicPage": "Page 1 belongs to the topic choice: it stays first and holds nothing else."
 }

@@ -46,7 +46,7 @@ describe('registration pages', () => {
         const pages = pagesOf(journey);
         expect(moveBlock(journey, stepId(journey, 'topic'), pages[2].id, 0)).toEqual({
             ok: false,
-            reason: 'topicFirst',
+            reason: 'topicPage',
         });
         const agencyPage = pages.find((page) => page.stepIds.includes(stepId(journey, 'agency')))!;
         expect(moveBlock(journey, stepId(journey, 'postcode'), agencyPage.id, 1).ok).toBe(false);
@@ -98,5 +98,22 @@ describe('registration pages', () => {
         const consentPage = pagesOf(journey).find((page) => page.stepIds.includes(consent))!;
         const named = ok(renamePage(journey, consentPage.id, { de: 'Einwilligung' }));
         expect(pagesOf(ok(moveBlock(named, consent, accountPage.id, 1)))).toHaveLength(count);
+    });
+
+    it('keeps the topic choice alone on page 1', () => {
+        const journey = standard();
+        const [topicPage, postcodePage] = pagesOf(journey);
+        const grouped = {
+            ...journey,
+            pages: [{ ...topicPage, stepIds: [...topicPage.stepIds, ...postcodePage.stepIds] }],
+        };
+        expect(pagesOf(grouped)[0].stepIds).toEqual([stepId(journey, 'topic')]);
+        expect(pagesOf(grouped)[1].stepIds).toEqual([stepId(journey, 'postcode')]);
+        expect(moveBlock(journey, stepId(journey, 'postcode'), topicPage.id, 1)).toEqual({
+            ok: false,
+            reason: 'topicPage',
+        });
+        expect(addBlock(journey, topicPage.id, { kind: 'question' }, 'new:step-q').ok).toBe(false);
+        expect(removePage(journey, topicPage.id)).toEqual({ ok: false, reason: 'topicPage' });
     });
 });

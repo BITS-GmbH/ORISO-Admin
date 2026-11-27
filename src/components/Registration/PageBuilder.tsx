@@ -9,6 +9,7 @@ import DragIndicator from '@mui/icons-material/DragIndicator';
 import EditOutlined from '@mui/icons-material/EditOutlined';
 import KeyboardArrowDown from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUp from '@mui/icons-material/KeyboardArrowUp';
+import LockOutlined from '@mui/icons-material/LockOutlined';
 import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined';
 import { M3Button } from '../M3Button';
 import { M3Select } from '../M3Select';
@@ -22,6 +23,7 @@ import {
     addBlock,
     addPage,
     canNudge,
+    isTopicPage,
     moveBlock,
     movePage,
     nudgeBlock,
@@ -117,6 +119,34 @@ export const PageBuilder = ({ journey, onChange, onSelectPage, selectedPage, onE
             )}
             {pages.map((page, pageIndex) => {
                 const blocks = stepsOfPage(journey, page);
+                if (isTopicPage(journey, page)) {
+                    return (
+                        <section
+                            key={page.id}
+                            className={classNames(styles.builderPage, styles.fixedPage, {
+                                [styles.builderPageSelected]: pageIndex === selectedPage,
+                            })}
+                            aria-label={t('registration.page.topicTitle')}
+                            data-testid="registration-page-1"
+                        >
+                            <div className={styles.fixedPageHeader}>
+                                <LockOutlined aria-hidden />
+                                <span className={styles.stepText}>
+                                    <strong>{t('registration.page.topicTitle')}</strong>
+                                    <span className={styles.help}>{t('registration.page.topicHelp')}</span>
+                                </span>
+                                <IconButton
+                                    icon={<VisibilityOutlined />}
+                                    size={32}
+                                    ariaLabel={t('registration.page.preview', {
+                                        name: t('registration.page.topicTitle'),
+                                    })}
+                                    onClick={() => onSelectPage(pageIndex)}
+                                />
+                            </div>
+                        </section>
+                    );
+                }
                 const pageName = page.title[LANGUAGE] || t('registration.page.number', { number: pageIndex + 1 });
                 return (
                     <section
@@ -155,7 +185,7 @@ export const PageBuilder = ({ journey, onChange, onSelectPage, selectedPage, onE
                                     icon={<KeyboardArrowUp />}
                                     size={32}
                                     ariaLabel={t('registration.page.moveUp', { name: pageName })}
-                                    disabled={pageIndex === 0}
+                                    disabled={pageIndex === 0 || isTopicPage(journey, pages[pageIndex - 1])}
                                     onClick={() => apply(movePage(journey, page.id, -1))}
                                 />
                                 <IconButton
@@ -169,7 +199,7 @@ export const PageBuilder = ({ journey, onChange, onSelectPage, selectedPage, onE
                                     icon={<DeleteOutline />}
                                     size={32}
                                     ariaLabel={t('registration.page.remove', { name: pageName })}
-                                    disabled={pages.length === 1}
+                                    disabled={pages.filter((candidate) => !isTopicPage(journey, candidate)).length <= 1}
                                     onClick={() => apply(removePage(journey, page.id))}
                                 />
                             </span>

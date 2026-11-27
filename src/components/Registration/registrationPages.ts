@@ -16,13 +16,33 @@ import type { LangMap } from '../ConversationModules/conversationModule';
  * Beratungsstelle) keep holding and the server checks them as before.
  */
 
-export type PageRefusal = 'order' | 'topicFirst';
+export type PageRefusal = 'order' | 'topicPage';
 
 export type PageResult = { ok: true; journey: Journey } | { ok: false; reason: PageRefusal };
 
 const steps = (journey: Journey) => journey.phases.departure;
 
 const stepPage = (step: JourneyStep): JourneyPage => ({ id: `page:${step.id}`, title: {}, stepIds: [step.id] });
+
+const topicOf = (journey: Journey) => steps(journey).find((step) => step.core === 'topic');
+
+/**
+ * Page 1 holds the topic choice and nothing else: the topic decides which process runs, so no
+ * other block can be shown before it is known.
+ */
+const withTopicPageFirst = (journey: Journey, pages: JourneyPage[]): JourneyPage[] => {
+    const topic = topicOf(journey);
+    if (!topic) return pages;
+    const home = pages.find((page) => page.stepIds.includes(topic.id));
+    const rest = pages
+        .map((page) => ({ ...page, stepIds: page.stepIds.filter((id) => id !== topic.id) }))
+        .filter((page) => page.id !== home?.id || page.stepIds.length > 0)
+        .map((page) => (page.id === home?.id ? { ...page, id: `${page.id}:rest`, title: {} } : page));
+    return [{ id: home?.id ?? stepPage(topic).id, title: home?.title ?? {}, stepIds: [topic.id] }, ...rest];
+};
+
+export const isTopicPage = (journey: Journey, page: JourneyPage) =>
+    page.stepIds.length === 1 && page.stepIds[0] === topicOf(journey)?.id;
 
 /** The stored pages, cleaned: unknown steps dropped, steps on no page appended one page each. */
 export const pagesOf = (journey: Journey): JourneyPage[] => {
@@ -37,7 +57,7 @@ export const pagesOf = (journey: Journey): JourneyPage[] => {
         }),
     }));
     const loose = steps(journey).filter((step) => !seen.has(step.id));
-    return [...stored, ...loose.map(stepPage)];
+    return withTopicPageFirst(journey, [...stored, ...loose.map(stepPage)]);
 };
 
 export const stepsOfPage = (journey: Journey, page: JourneyPage): JourneyStep[] =>
@@ -53,9 +73,9 @@ export const withPages = (journey: Journey, pages: JourneyPage[]): PageResult =>
         .map((id) => byId.get(id))
         .filter((step): step is JourneyStep => step !== undefined);
     if (ordered.length !== byId.size) return { ok: false, reason: 'order' };
-    const topicPage = pages.findIndex((page) => page.stepIds.some((id) => byId.get(id)?.core === 'topic'));
-    if (topicPage > 0 || (topicPage === 0 && byId.get(pages[0].stepIds[0])?.core !== 'topic')) {
-        return { ok: false, reason: 'topicFirst' };
+    const topic = topicOf(journey);
+    if (topic && (pages[0]?.stepIds.length !== 1 || pages[0].stepIds[0] !== topic.id)) {
+        return { ok: false, reason: 'topicPage' };
     }
     if (!hasValidOrder(ordered)) return { ok: false, reason: 'order' };
     return { ok: true, journey: { ...journey, pages, phases: { ...journey.phases, departure: ordered } } };
@@ -75,7 +95,7 @@ const withoutEmptied = (before: JourneyPage[], after: JourneyPage[]) => {
 /** Puts a block at `index` of a page, taken out of wherever it was. Only the topic choice stays put. */
 export const moveBlock = (journey: Journey, stepId: string, toPageId: string, index: number): PageResult => {
     const step = steps(journey).find((candidate) => candidate.id === stepId);
-    if (!step || step.core === 'topic') return { ok: false, reason: 'topicFirst' };
+    if (!step || step.core === 'topic') return { ok: false, reason: 'topicPage' };
     return update(journey, (pages) => {
         const without = pages.map((page) => ({ ...page, stepIds: page.stepIds.filter((id) => id !== stepId) }));
         const moved = without.map((page) => {
@@ -128,11 +148,13 @@ export const movePage = (journey: Journey, pageId: string, direction: -1 | 1): P
     });
 
 /** A page goes; its blocks join the page before it (or after it, for the first page). */
-export const removePage = (journey: Journey, pageId: string): PageResult =>
+const removeAnyPage = (journey: Journey, pageId: string): PageResult =>
     update(journey, (pages) => {
         const index = pages.findIndex((page) => page.id === pageId);
         if (index < 0 || pages.length === 1) return pages;
-        const heir = index > 0 ? index - 1 : 1;
+        const previousIsTopic = index > 0 && isTopicPage(journey, pages[index - 1]);
+        const heir = index > 0 && !previousIsTopic ? index - 1 : index + 1;
+        if (heir >= pages.length) return pages;
         return pages
             .map((page, i) => {
                 if (i !== heir) return page;
@@ -141,6 +163,12 @@ export const removePage = (journey: Journey, pageId: string): PageResult =>
             })
             .filter((page) => page.id !== pageId);
     });
+
+export const removePage = (journey: Journey, pageId: string): PageResult => {
+    const page = pagesOf(journey).find((candidate) => candidate.id === pageId);
+    if (page && isTopicPage(journey, page)) return { ok: false, reason: 'topicPage' };
+    return removeAnyPage(journey, pageId);
+};
 
 /** Adds a block at the end of a page, if the rules allow it there. */
 export const addBlock = (journey: Journey, pageId: string, draft: NewStep, id: string): PageResult => {

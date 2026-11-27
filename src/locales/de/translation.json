@@ -4986,7 +4986,6 @@
     "registration.page.remove": "{{name}} entfernen (Bausteine wandern auf die Seite davor)",
     "registration.add.label": "Baustein hinzufügen",
     "registration.add.toPage": "Baustein zu {{name}} hinzufügen",
-    "registration.refusal.topicFirst": "Die Themenwahl bleibt ganz vorn: Sie entscheidet, welcher Ablauf gilt.",
     "registration.refusal.order": "So geht es nicht: Die Postleitzahl muss vor der Beratungsstelle kommen, die sie findet.",
     "registration.preview.label": "Vorschau auf dem Handy",
     "registration.preview.page": "Seite {{number}} von {{total}}",
@@ -5010,5 +5009,8 @@
     "registration.discard.keep": "Weiter bearbeiten",
     "registration.process.unsaved": "Nicht gespeicherte Änderungen",
     "registration.process.saved": "Alles gespeichert",
-    "registration.page.preview": "{{name}} in der Vorschau zeigen"
+    "registration.page.preview": "{{name}} in der Vorschau zeigen",
+    "registration.page.topicTitle": "Seite 1: Themenwahl",
+    "registration.page.topicHelp": "Fest für alle Abläufe. Das gewählte Thema entscheidet, welcher Ablauf danach kommt; deshalb steht auf dieser Seite nichts anderes.",
+    "registration.refusal.topicPage": "Seite 1 gehört der Themenwahl: Sie bleibt vorn, und auf ihr steht nichts anderes."
 }
