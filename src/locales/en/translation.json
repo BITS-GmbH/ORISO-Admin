@@ -5031,7 +5031,7 @@
     "registration.language.translate": "Translate missing languages",
     "journeys.core.language": "Language",
     "journeys.coreHelp.language": "Asks for the language of the counselling. The list of centres then shows those with a matching counsellor.",
-    "journeys.core.age": "Age",
+    "journeys.core.age": "Age in years",
     "journeys.core.gender": "Gender",
     "journeys.core.topics": "Further topics (several)",
     "journeys.coreHelp.age": "A number of years, stored on the conversation.",

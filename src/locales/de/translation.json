@@ -5031,7 +5031,7 @@
     "registration.language.translate": "Fehlende Sprachen übersetzen",
     "journeys.core.language": "Sprache",
     "journeys.coreHelp.language": "Fragt nach der Sprache der Beratung. Die Liste der Beratungsstellen zeigt dann die mit passender Beraterin oder passendem Berater.",
-    "journeys.core.age": "Alter",
+    "journeys.core.age": "Alter in Jahren",
     "journeys.core.gender": "Geschlecht",
     "journeys.core.topics": "Weitere Themen (Mehrfachauswahl)",
     "journeys.coreHelp.age": "Zahl in Jahren, wird am Gespräch gespeichert.",
