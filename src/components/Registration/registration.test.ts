@@ -121,4 +121,15 @@ describe('saving a moved topic', () => {
         const order = prepareForSave([...moved].reverse(), stored).map((journey) => journey.id);
         expect(order.indexOf(standardId)).toBeLessThan(order.indexOf('u25'));
     });
+
+    it('saves the process that gives a link up before the one that takes it', () => {
+        const stored = saveLink(
+            createProcess(shipped(), standardId, 'u25', 'U25'),
+            { id: 'l1', name: 'L', topicIds: [], slug: 'l' },
+            standardId,
+        );
+        const moved = saveLink(stored, findLink(stored, 'l1')!, 'u25');
+        const order = prepareForSave([...moved].reverse(), stored).map((journey) => journey.id);
+        expect(order.indexOf(standardId)).toBeLessThan(order.indexOf('u25'));
+    });
 });

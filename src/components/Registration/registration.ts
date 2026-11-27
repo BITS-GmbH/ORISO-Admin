@@ -145,15 +145,21 @@ export const addableSteps = (journey: Journey): NewStep[] => [
 export const topicNames = (topics: JourneyTopic[], ids: number[]) =>
     ids.map((id) => topics.find((topic) => topic.id === id)?.name ?? `#${id}`);
 
-const givesUpTopics = (journey: Journey, stored: Journey[]) => {
+/** A journey that lets go of a topic or a link: the server refuses either while another still holds it. */
+const givesUpRoutes = (journey: Journey, stored: Journey[]) => {
     const before = stored.find((candidate) => candidate.id === journey.id);
-    return Boolean(before?.routes.registration.some((topicId) => !journey.routes.registration.includes(topicId)));
+    if (!before) return false;
+    const links = new Set(journey.routes.links.map((link) => link.id));
+    return (
+        before.routes.registration.some((topicId) => !journey.routes.registration.includes(topicId)) ||
+        before.routes.links.some((link) => !links.has(link.id))
+    );
 };
 
 /**
  * What goes to the store: new links get their slug, changed questions a new version. Journeys are
- * saved one by one and the server refuses a topic another journey still registers, so a journey
- * that gives up topics goes before the one that takes them.
+ * saved one by one and the server refuses a topic or link another journey still holds, so a
+ * journey that gives them up goes before the one that takes them.
  */
 export const prepareForSave = (next: Journey[], stored: Journey[]): Journey[] => {
     const prepared = fixLinkSlugs(next).map((journey) => {
@@ -161,7 +167,7 @@ export const prepareForSave = (next: Journey[], stored: Journey[]): Journey[] =>
         return before ? prepareJourneyForPublish(journey, before) : journey;
     });
     return [
-        ...prepared.filter((journey) => givesUpTopics(journey, stored)),
-        ...prepared.filter((journey) => !givesUpTopics(journey, stored)),
+        ...prepared.filter((journey) => givesUpRoutes(journey, stored)),
+        ...prepared.filter((journey) => !givesUpRoutes(journey, stored)),
     ];
 };

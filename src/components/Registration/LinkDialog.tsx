@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import LinkOutlined from '@mui/icons-material/LinkOutlined';
 import { Modal } from '../Modal';
@@ -22,6 +22,8 @@ interface LinkDialogProps {
     agencies: AgencyChoice[];
     isNew: boolean;
     saving: boolean;
+    /** Why the last save did not go through, shown inside the dialog. */
+    notice?: ReactNode;
     onSave: (link: JourneyLink, processId: string) => void;
     onClose: () => void;
 }
@@ -34,6 +36,7 @@ export const LinkDialog = ({
     agencies,
     isNew,
     saving,
+    notice,
     onSave,
     onClose,
 }: LinkDialogProps) => {
@@ -71,6 +74,7 @@ export const LinkDialog = ({
             }
         >
             <div className={styles.dialogBody}>
+                {notice}
                 <FloatingLabelInput
                     label={t('registration.link.name')}
                     supportingText={t('registration.link.nameHelp')}

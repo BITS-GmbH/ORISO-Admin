@@ -69,6 +69,13 @@ export const RegistrationSettings = ({ store }: { store?: JourneyStore }) => {
         if (created) navigate(processPath(created.id));
     };
 
+    const failure = workspace.failure && (
+        <div className={styles.warning} role="alert" data-testid="registration-save-failure">
+            <p className={styles.noticeTitle}>{t(`registration.saveFailure.${workspace.failure}.title`)}</p>
+            <p>{t(`registration.saveFailure.${workspace.failure}.text`)}</p>
+        </div>
+    );
+
     return (
         <div className={styles.page}>
             {workspace.failure && !openLink && (
@@ -191,6 +198,7 @@ export const RegistrationSettings = ({ store }: { store?: JourneyStore }) => {
                     topics={topics}
                     agencies={agencies}
                     saving={workspace.saving}
+                    notice={failure}
                     onSave={async (link, processId) => {
                         if ((await apply(saveLink(journeys, link, processId))).ok) setOpenLink(undefined);
                     }}
