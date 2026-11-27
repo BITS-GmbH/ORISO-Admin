@@ -25,6 +25,8 @@ const ok = (result: PageResult) => {
     return result.journey;
 };
 const stepId = (journey: Journey, core: string) => journey.phases.departure.find((step) => step.core === core)!.id;
+const postcodePageOf = (journey: Journey) =>
+    pagesOf(journey).find((page) => page.stepIds.includes(stepId(journey, 'postcode')))!;
 
 describe('registration pages', () => {
     it('shows every step as its own page while nothing is grouped', () => {
@@ -167,7 +169,20 @@ describe('registration pages', () => {
         const journey = standard();
         const agencyPage = pagesOf(journey).find((page) => page.stepIds.includes(stepId(journey, 'agency')))!;
         const postcodePage = pagesOf(journey).find((page) => page.stepIds.includes(stepId(journey, 'postcode')))!;
-        expect(addBlock(journey, agencyPage.id, { kind: 'core', core: 'language' }, 'new:step-l').ok).toBe(false);
+        const sharedPage = ok(moveBlock(journey, stepId(journey, 'agency'), postcodePageOf(journey).id, 1));
+        const withLanguage = ok(
+            addBlock(sharedPage, postcodePageOf(journey).id, { kind: 'core', core: 'language' }, 'new:step-l'),
+        );
+        expect(pagesOf(withLanguage).find((page) => page.stepIds.includes('new:step-l'))!.stepIds).toEqual([
+            stepId(journey, 'postcode'),
+            'new:step-l',
+            stepId(journey, 'agency'),
+        ]);
+        const onAgencyPage = ok(addBlock(journey, agencyPage.id, { kind: 'core', core: 'language' }, 'new:step-l'));
+        expect(pagesOf(onAgencyPage).find((page) => page.id === agencyPage.id)!.stepIds).toEqual([
+            'new:step-l',
+            stepId(journey, 'agency'),
+        ]);
         expect(addBlock(journey, postcodePage.id, { kind: 'core', core: 'language' }, 'new:step-l').ok).toBe(true);
     });
 });

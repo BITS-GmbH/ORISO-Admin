@@ -236,24 +236,38 @@ const germanOnly = (journey: Journey, stepId: string): Journey => ({
     },
 });
 
-/** Adds a block at the end of a page, if the rules allow it there. */
+/**
+ * Adds a block to a page: at its end, or where the order rules first allow it on that page (the
+ * language goes before the centre it narrows).
+ */
 export const addBlock = (journey: Journey, pageId: string, draft: NewStep, id: string): PageResult => {
     const pages = pagesOf(journey);
     const added = addStep(journey, 'departure', draft, id);
     if (added === journey) return { ok: false, reason: 'order' };
     const created = added.phases.departure.find((step) => step.id === id);
-    if (created?.kind === 'question')
-        return withPages(
-            germanOnly(added, id),
-            pages.map((page) => (page.id === pageId ? { ...page, stepIds: [...page.stepIds, id] } : page)),
-        );
     if (created && isAccountStep(created)) {
         return withPages(added, pagesOf({ ...added, pages }));
     }
-    return withPages(
-        added,
-        pages.map((page) => (page.id === pageId ? { ...page, stepIds: [...page.stepIds, id] } : page)),
-    );
+    const base = created?.kind === 'question' ? germanOnly(added, id) : added;
+    const target = pages.find((page) => page.id === pageId);
+    if (!target) return { ok: false, reason: 'order' };
+    const at = (index: number) =>
+        withPages(
+            base,
+            pages.map((page) => {
+                if (page.id !== pageId) return page;
+                const stepIds = [...page.stepIds];
+                stepIds.splice(index, 0, id);
+                return { ...page, stepIds };
+            }),
+        );
+    const atEnd = at(target.stepIds.length);
+    if (atEnd.ok) return atEnd;
+    for (let index = target.stepIds.length - 1; index >= 0; index -= 1) {
+        const attempt = at(index);
+        if (attempt.ok) return attempt;
+    }
+    return atEnd;
 };
 
 export const removeBlock = (journey: Journey, stepId: string): PageResult => {
