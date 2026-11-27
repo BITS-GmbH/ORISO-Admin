@@ -11,6 +11,7 @@ import {
     linksOfMail,
     processOfLink,
     processOfTopic,
+    prepareForSave,
     processesOf,
     removeLink,
     saveLink,
@@ -110,5 +111,14 @@ describe('copies the server accepts', () => {
         expect(ids.every((entry) => /^[A-Za-z0-9:._@-]{1,64}$/.test(entry))).toBe(true);
         const stepIds = new Set(copy.phases.departure.map((step) => step.id));
         expect(copy.pages?.flatMap((page) => page.stepIds).every((stepId) => stepIds.has(stepId))).toBe(true);
+    });
+});
+
+describe('saving a moved topic', () => {
+    it('saves the process that gives the topic up before the one that takes it', () => {
+        const stored = createProcess(shipped(), standardId, 'u25', 'U25');
+        const moved = setTopicProcess(stored, 3, 'u25');
+        const order = prepareForSave([...moved].reverse(), stored).map((journey) => journey.id);
+        expect(order.indexOf(standardId)).toBeLessThan(order.indexOf('u25'));
     });
 });

@@ -452,3 +452,32 @@ $error: var(--m3-error, #ba1a1a);
         display: none;
     }
 }
+
+.builderStacked {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: mui.$mui-unit * 3;
+}
+
+.previewDesktop {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: mui.$mui-unit;
+}
+
+.previewDevices {
+    display: inline-flex;
+    margin-left: auto;
+}
+
+.desktop {
+    overflow: hidden;
+    border: 1px solid $route;
+    border-radius: 12px;
+
+    .previewFrame {
+        border-radius: 0;
+    }
+}

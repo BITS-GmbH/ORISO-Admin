@@ -5022,5 +5022,7 @@
     "registration.flow.noTopics": "Keine Themen, nur über Links",
     "registration.flow.more": "und {{count}} weitere",
     "registration.flow.access": "Zugang",
-    "registration.flow.accessHelp": "Benutzername, Passwort, Einwilligung: bei jedem Ablauf die letzte Seite."
+    "registration.flow.accessHelp": "Benutzername, Passwort, Einwilligung: bei jedem Ablauf die letzte Seite.",
+    "registration.preview.phone": "Vorschau auf dem Handy",
+    "registration.preview.desktop": "Vorschau auf dem Desktop"
 }

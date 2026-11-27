@@ -24,7 +24,7 @@ import {
     setTopicProcess,
 } from './registration';
 import { PageBuilder } from './PageBuilder';
-import { PagePreview } from './PagePreview';
+import { PagePreview, type PreviewDevice } from './PagePreview';
 import { processLabel, useRegistration } from './useRegistration';
 import styles from './styles.module.scss';
 
@@ -54,6 +54,7 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
     const navigate = useNavigate();
     const [draft, setDraft] = useState<Journey[]>(journeys);
     const [selectedPage, setSelectedPage] = useState(0);
+    const [device, setDevice] = useState<PreviewDevice>('phone');
     const [editing, setEditing] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [leaving, setLeaving] = useState(false);
@@ -145,7 +146,7 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
                         )}
                     </section>
 
-                    <div className={styles.builderLayout}>
+                    <div className={device === 'desktop' ? styles.builderStacked : styles.builderLayout}>
                         <section className={styles.cardBody} aria-labelledby="registration-pages-heading">
                             <h3 className={styles.blockTitle} id="registration-pages-heading">
                                 {t('registration.page.heading')}
@@ -160,7 +161,13 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
                             />
                             <p className={styles.help}>{t('registration.questions.runtimeHint')}</p>
                         </section>
-                        <PagePreview journey={process} pageIndex={selectedPage} onPageIndex={setSelectedPage} />
+                        <PagePreview
+                            journey={process}
+                            pageIndex={selectedPage}
+                            onPageIndex={setSelectedPage}
+                            device={device}
+                            onDevice={setDevice}
+                        />
                     </div>
 
                     {!isDefault && (

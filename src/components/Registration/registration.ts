@@ -145,9 +145,23 @@ export const addableSteps = (journey: Journey): NewStep[] => [
 export const topicNames = (topics: JourneyTopic[], ids: number[]) =>
     ids.map((id) => topics.find((topic) => topic.id === id)?.name ?? `#${id}`);
 
-/** What goes to the store: new links get their slug, changed questions a new version. */
-export const prepareForSave = (next: Journey[], stored: Journey[]): Journey[] =>
-    fixLinkSlugs(next).map((journey) => {
+const givesUpTopics = (journey: Journey, stored: Journey[]) => {
+    const before = stored.find((candidate) => candidate.id === journey.id);
+    return Boolean(before?.routes.registration.some((topicId) => !journey.routes.registration.includes(topicId)));
+};
+
+/**
+ * What goes to the store: new links get their slug, changed questions a new version. Journeys are
+ * saved one by one and the server refuses a topic another journey still registers, so a journey
+ * that gives up topics goes before the one that takes them.
+ */
+export const prepareForSave = (next: Journey[], stored: Journey[]): Journey[] => {
+    const prepared = fixLinkSlugs(next).map((journey) => {
         const before = stored.find((candidate) => candidate.id === journey.id);
         return before ? prepareJourneyForPublish(journey, before) : journey;
     });
+    return [
+        ...prepared.filter((journey) => givesUpTopics(journey, stored)),
+        ...prepared.filter((journey) => !givesUpTopics(journey, stored)),
+    ];
+};

@@ -5022,5 +5022,7 @@
     "registration.flow.noTopics": "No topics, links only",
     "registration.flow.more": "and {{count}} more",
     "registration.flow.access": "Access",
-    "registration.flow.accessHelp": "Username, password, consent: the last page of every process."
+    "registration.flow.accessHelp": "Username, password, consent: the last page of every process.",
+    "registration.preview.phone": "Phone preview",
+    "registration.preview.desktop": "Desktop preview"
 }
