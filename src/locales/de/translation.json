@@ -4949,7 +4949,6 @@
     "registration.processes.intro": "Ein Ablauf legt fest, welche Schritte und Fragen die Registrierung hat. Meist teilen sich viele Themen einen Ablauf; nur wo etwas anderes gefragt werden soll, lohnt ein eigener.",
     "registration.processes.add": "Ablauf anlegen",
     "registration.processes.default": "Standard",
-    "registration.processes.summary": "{{steps}} Schritte, {{topics}} Themen, {{links}} Links",
     "registration.process.unnamed": "Ablauf {{number}}",
     "registration.process.newName": "Neuer Ablauf",
     "registration.process.title": "Ablauf",
@@ -5013,5 +5012,15 @@
     "registration.page.accountHelp": "Fest als letzte Seite: Benutzername, Passwort, Einwilligung und (freiwillig) E-Mail stehen zusammen. Ihr Knopf schließt die Registrierung ab.",
     "registration.refusal.accountLast": "Der Zugang bleibt die letzte Seite, und auf ihr steht nur der Zugang.",
     "registration.preview.nextPage": "Nächste Seite",
-    "registration.preview.hint": "Die echte Registrierung mit Ihrem Entwurf. Hier wird nichts abgeschickt."
+    "registration.preview.hint": "Die echte Registrierung mit Ihrem Entwurf. Hier wird nichts abgeschickt.",
+    "registration.flow.topics": "Themenwahl",
+    "registration.flow.topicsHelp": "/registrierung: Das Thema entscheidet, welcher Ablauf folgt.",
+    "registration.flow.topicCount_one": "1 Thema",
+    "registration.flow.topicCount_other": "{{count}} Themen",
+    "registration.flow.pages_one": "1 Seite",
+    "registration.flow.pages_other": "{{count}} Seiten",
+    "registration.flow.noTopics": "Keine Themen, nur über Links",
+    "registration.flow.more": "und {{count}} weitere",
+    "registration.flow.access": "Zugang",
+    "registration.flow.accessHelp": "Benutzername, Passwort, Einwilligung: bei jedem Ablauf die letzte Seite."
 }

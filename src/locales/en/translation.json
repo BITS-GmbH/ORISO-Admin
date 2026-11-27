@@ -4949,7 +4949,6 @@
     "registration.processes.intro": "A process sets the steps and questions of the registration. Most topics share one process; a process of its own only pays off where something else should be asked.",
     "registration.processes.add": "Create process",
     "registration.processes.default": "Default",
-    "registration.processes.summary": "{{steps}} steps, {{topics}} topics, {{links}} links",
     "registration.process.unnamed": "Process {{number}}",
     "registration.process.newName": "New process",
     "registration.process.title": "Process",
@@ -5013,5 +5012,15 @@
     "registration.page.accountHelp": "Fixed as the last page: username, password, consent and (optional) e-mail stand together. Its button completes the registration.",
     "registration.refusal.accountLast": "Access stays the last page, and nothing else sits on it.",
     "registration.preview.nextPage": "Next page",
-    "registration.preview.hint": "The real registration with your draft. Nothing is sent from here."
+    "registration.preview.hint": "The real registration with your draft. Nothing is sent from here.",
+    "registration.flow.topics": "Choose a topic",
+    "registration.flow.topicsHelp": "/registrierung: the topic decides which process follows.",
+    "registration.flow.topicCount_one": "1 topic",
+    "registration.flow.topicCount_other": "{{count}} topics",
+    "registration.flow.pages_one": "1 page",
+    "registration.flow.pages_other": "{{count}} pages",
+    "registration.flow.noTopics": "No topics, links only",
+    "registration.flow.more": "and {{count}} more",
+    "registration.flow.access": "Access",
+    "registration.flow.accessHelp": "Username, password, consent: the last page of every process."
 }

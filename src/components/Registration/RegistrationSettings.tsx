@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import Add from '@mui/icons-material/Add';
 import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
-import ChevronRight from '@mui/icons-material/ChevronRight';
 import DeleteOutline from '@mui/icons-material/DeleteOutlineOutlined';
 import EditOutlined from '@mui/icons-material/EditOutlined';
 import LinkOutlined from '@mui/icons-material/LinkOutlined';
@@ -22,13 +21,12 @@ import {
     linksOfMail,
     processOfLink,
     processOfTopic,
-    processesOf,
-    registrationSteps,
     removeLink,
     saveLink,
     topicNames,
 } from './registration';
 import { LinkDialog } from './LinkDialog';
+import { ProcessFlow } from './ProcessFlow';
 import { processLabel, useRegistration } from './useRegistration';
 import styles from './styles.module.scss';
 
@@ -57,7 +55,6 @@ export const RegistrationSettings = ({ store }: { store?: JourneyStore }) => {
     }
 
     const { journeys, base } = workspace;
-    const processes = processesOf(journeys);
     const fallback = defaultProcessOf(journeys);
     const links = linksOfMail(journeys);
     const notOffered = topics.filter((topic) => !processOfTopic(journeys, topic.id));
@@ -109,43 +106,7 @@ export const RegistrationSettings = ({ store }: { store?: JourneyStore }) => {
                             })}
                         </p>
                     )}
-                    <ul className={styles.rows}>
-                        {processes.map((process) => {
-                            const topicCount = process.routes.registration.length;
-                            const linkCount = process.routes.links.length;
-                            return (
-                                <li key={process.id}>
-                                    <button
-                                        type="button"
-                                        className={styles.rowButton}
-                                        onClick={() => navigate(processPath(process.id))}
-                                        data-testid={`registration-process-${process.id}`}
-                                    >
-                                        <span className={styles.rowText}>
-                                            <strong>
-                                                {processLabel(process, t)}
-                                                {process.id === fallback?.id &&
-                                                    processLabel(process, t) !==
-                                                        t('registration.processes.default') && (
-                                                        <span className={styles.stepBadge}>
-                                                            {t('registration.processes.default')}
-                                                        </span>
-                                                    )}
-                                            </strong>
-                                            <span className={styles.help}>
-                                                {t('registration.processes.summary', {
-                                                    steps: registrationSteps(process).length,
-                                                    topics: topicCount,
-                                                    links: linkCount,
-                                                })}
-                                            </span>
-                                        </span>
-                                        <ChevronRight aria-hidden />
-                                    </button>
-                                </li>
-                            );
-                        })}
-                    </ul>
+                    <ProcessFlow journeys={journeys} topics={topics} onOpen={(id) => navigate(processPath(id))} />
                 </div>
             </Card>
 
