@@ -16,7 +16,14 @@ import { M3Button } from '../M3Button';
 import { M3Select } from '../M3Select';
 import { IconButton } from '../IconButton';
 import { FloatingLabelInput } from '../FloatingLabelInput';
-import { canRemoveStep, updateStep, type Journey, type JourneyStep, type NewStep } from '../Journeys/journey';
+import {
+    canRemoveStep,
+    updateStep,
+    type Journey,
+    type JourneyPage,
+    type JourneyStep,
+    type NewStep,
+} from '../Journeys/journey';
 import { nextId } from '../Journeys/ids';
 import { stepTitle } from '../Journeys/stepText';
 import { addableSteps } from './registration';
@@ -40,6 +47,12 @@ import {
 import { StepEditor } from './StepEditor';
 import { StepStatus } from './StepStatus';
 import styles from './styles.module.scss';
+
+/** The topic asked after what the next page asks, so something comes before it. */
+const askTopicLater = (journey: Journey, topicId: string, next: JourneyPage | undefined): PageResult =>
+    next && !isAccountPage(journey, next)
+        ? moveBlock(journey, topicId, next.id, next.stepIds.length)
+        : { ok: false, reason: 'topicPage' };
 
 const popupContainer = (node: HTMLElement) => node.parentElement ?? document.body;
 
@@ -157,8 +170,10 @@ export const PageBuilder = ({
                                         icon={<ArrowDownward />}
                                         size={32}
                                         ariaLabel={t('registration.page.askTopicLater')}
-                                        disabled={!canNudge(journey, page.stepIds[0], 1)}
-                                        onClick={() => apply(nudgeBlock(journey, page.stepIds[0], 1))}
+                                        disabled={!askTopicLater(journey, page.stepIds[0], pages[pageIndex + 1]).ok}
+                                        onClick={() =>
+                                            apply(askTopicLater(journey, page.stepIds[0], pages[pageIndex + 1]))
+                                        }
                                     />
                                     <IconButton
                                         icon={<VisibilityOutlined />}
