@@ -36,13 +36,19 @@ export const isAccountStep = (step: JourneyStep) => ACCOUNT_CORES.includes(step.
 
 const topicOf = (journey: Journey) => steps(journey).find((step) => step.core === 'topic');
 
+const asksTopicFirst = (journey: Journey, pages: JourneyPage[]) => {
+    const topic = topicOf(journey);
+    const first = pages.find((page) => page.stepIds.length > 0);
+    return topic !== undefined && (first === undefined || first.stepIds[0] === topic.id);
+};
+
 /**
- * Page 1 holds the topic choice and nothing else: the topic decides which process runs, so no
- * other block can be shown before it is known.
+ * Asked first, the topic choice is page 1 and nothing else: there the topic decides which process
+ * runs. Asked later (ADR-039) it is a block like any other.
  */
 const withTopicPageFirst = (journey: Journey, pages: JourneyPage[]): JourneyPage[] => {
     const topic = topicOf(journey);
-    if (!topic) return pages;
+    if (!topic || !asksTopicFirst(journey, pages)) return pages;
     const home = pages.find((page) => page.stepIds.includes(topic.id));
     const rest = pages
         .map((page) => ({ ...page, stepIds: page.stepIds.filter((id) => id !== topic.id) }))
@@ -70,9 +76,6 @@ const withAccountPageLast = (journey: Journey, pages: JourneyPage[]): JourneyPag
     return [...rest, { id: home?.id ?? 'page:account', title: home?.title ?? {}, stepIds: account }];
 };
 
-export const isTopicPage = (journey: Journey, page: JourneyPage) =>
-    page.stepIds.length === 1 && page.stepIds[0] === topicOf(journey)?.id;
-
 export const isAccountPage = (journey: Journey, page: JourneyPage) =>
     page.stepIds.length > 0 && page.stepIds.every((id) => accountStepsOf(journey).some((step) => step.id === id));
 
@@ -92,6 +95,18 @@ export const pagesOf = (journey: Journey): JourneyPage[] => {
     return withTopicPageFirst(journey, withAccountPageLast(journey, [...stored, ...loose.map(stepPage)]));
 };
 
+/** Whether the process asks something before the topic; it then has to run every topic. */
+export const asksTopicLater = (journey: Journey) => {
+    const topic = topicOf(journey);
+    return topic !== undefined && !asksTopicFirst(journey, pagesOf(journey));
+};
+
+/** The page 1 that asks the topic first, alone. */
+export const isTopicPage = (journey: Journey, page: JourneyPage) =>
+    page.stepIds.length === 1 &&
+    page.stepIds[0] === topicOf(journey)?.id &&
+    pagesOf(journey).find((candidate) => candidate.stepIds.length > 0)?.id === page.id;
+
 export const stepsOfPage = (journey: Journey, page: JourneyPage): JourneyStep[] =>
     page.stepIds
         .map((id) => steps(journey).find((step) => step.id === id))
@@ -106,10 +121,10 @@ export const withPages = (journey: Journey, pages: JourneyPage[]): PageResult =>
         .filter((step): step is JourneyStep => step !== undefined);
     if (ordered.length !== byId.size) return { ok: false, reason: 'order' };
     const topic = topicOf(journey);
-    if (topic && (pages[0]?.stepIds.length !== 1 || pages[0].stepIds[0] !== topic.id)) {
+    if (topic && ordered[0]?.id === topic.id && (pages[0]?.stepIds.length !== 1 || pages[0].stepIds[0] !== topic.id)) {
         return { ok: false, reason: 'topicPage' };
     }
-    if (!hasValidOrder(ordered)) return { ok: false, reason: 'order' };
+    if (!hasValidOrder(ordered, true)) return { ok: false, reason: 'order' };
     const accountIds = accountStepsOf(journey).map((step) => step.id);
     if (accountIds.length > 0) {
         const last = pages[pages.length - 1];
@@ -121,7 +136,7 @@ export const withPages = (journey: Journey, pages: JourneyPage[]): PageResult =>
 };
 
 const update = (journey: Journey, change: (pages: JourneyPage[]) => JourneyPage[]) =>
-    withPages(journey, change(pagesOf(journey)));
+    withPages(journey, withTopicPageFirst(journey, change(pagesOf(journey))));
 
 const hasTitle = (page: JourneyPage) => Object.values(page.title).some((value) => value?.trim());
 
@@ -131,10 +146,13 @@ const withoutEmptied = (before: JourneyPage[], after: JourneyPage[]) => {
     return after.filter((page) => page.stepIds.length > 0 || hasTitle(page) || !wasFilled.has(page.id));
 };
 
-/** Puts a block at `index` of a page, taken out of wherever it was. Only the topic choice stays put. */
+/**
+ * Puts a block at `index` of a page, taken out of wherever it was. The topic choice moved to the
+ * very front becomes page 1 of its own again.
+ */
 export const moveBlock = (journey: Journey, stepId: string, toPageId: string, index: number): PageResult => {
     const step = steps(journey).find((candidate) => candidate.id === stepId);
-    if (!step || step.core === 'topic') return { ok: false, reason: 'topicPage' };
+    if (!step) return { ok: false, reason: 'order' };
     if (isAccountStep(step)) return { ok: false, reason: 'accountLast' };
     return update(journey, (pages) => {
         const without = pages.map((page) => ({ ...page, stepIds: page.stepIds.filter((id) => id !== stepId) }));
@@ -251,6 +269,7 @@ export const addBlock = (journey: Journey, pageId: string, draft: NewStep, id: s
     const base = created?.kind === 'question' ? germanOnly(added, id) : added;
     const target = pages.find((page) => page.id === pageId);
     if (!target) return { ok: false, reason: 'order' };
+    if (isTopicPage(journey, target)) return { ok: false, reason: 'topicPage' };
     const at = (index: number) =>
         withPages(
             base,

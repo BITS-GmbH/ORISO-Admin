@@ -152,14 +152,23 @@ export const PageBuilder = ({
                                     <strong>{t('registration.page.topicTitle')}</strong>
                                     <span className={styles.help}>{t('registration.page.topicHelp')}</span>
                                 </span>
-                                <IconButton
-                                    icon={<VisibilityOutlined />}
-                                    size={32}
-                                    ariaLabel={t('registration.page.preview', {
-                                        name: t('registration.page.topicTitle'),
-                                    })}
-                                    onClick={() => onSelectPage(pageIndex)}
-                                />
+                                <span className={styles.rowActions}>
+                                    <IconButton
+                                        icon={<ArrowDownward />}
+                                        size={32}
+                                        ariaLabel={t('registration.page.askTopicLater')}
+                                        disabled={!canNudge(journey, page.stepIds[0], 1)}
+                                        onClick={() => apply(nudgeBlock(journey, page.stepIds[0], 1))}
+                                    />
+                                    <IconButton
+                                        icon={<VisibilityOutlined />}
+                                        size={32}
+                                        ariaLabel={t('registration.page.preview', {
+                                            name: t('registration.page.topicTitle'),
+                                        })}
+                                        onClick={() => onSelectPage(pageIndex)}
+                                    />
+                                </span>
                             </div>
                         </section>
                     );
@@ -301,7 +310,6 @@ export const PageBuilder = ({
                             {blocks.map((step, index) => {
                                 const name = blockName(step, language, t);
                                 const open = editing === step.id;
-                                const movable = step.core !== 'topic';
                                 return (
                                     <li
                                         key={step.id}
@@ -309,7 +317,7 @@ export const PageBuilder = ({
                                             [styles.dropBefore]: dropAt?.pageId === page.id && dropAt.index === index,
                                         })}
                                         data-testid={`registration-block-${step.id}`}
-                                        draggable={movable && !open}
+                                        draggable={!open}
                                         onDragStart={(event) => {
                                             event.dataTransfer.setData('text/plain', step.id);
                                             setDragged(step.id);
@@ -329,7 +337,7 @@ export const PageBuilder = ({
                                             })}
                                         >
                                             <span className={styles.dragHandle} aria-hidden>
-                                                {movable && <DragIndicator />}
+                                                <DragIndicator />
                                             </span>
                                             <span className={styles.stepText}>
                                                 <strong>{name}</strong>

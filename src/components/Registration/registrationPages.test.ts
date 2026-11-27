@@ -3,6 +3,7 @@ import { shippedJourneys, type Journey } from '../Journeys/journey';
 import { createProcess, findProcess } from './registration';
 import {
     addBlock,
+    asksTopicLater,
     addPage,
     moveBlock,
     movePage,
@@ -55,14 +56,14 @@ describe('registration pages', () => {
     it('keeps the topic choice first and the postcode before the centre', () => {
         const journey = standard();
         const pages = pagesOf(journey);
-        expect(moveBlock(journey, stepId(journey, 'topic'), pages[2].id, 0)).toEqual({
-            ok: false,
-            reason: 'topicPage',
-        });
+        const later = moveBlock(journey, stepId(journey, 'topic'), pages[2].id, 0);
+        expect(later.ok && asksTopicLater(later.journey)).toBe(true);
+        expect(asksTopicLater(journey)).toBe(false);
         const agencyPage = pages.find((page) => page.stepIds.includes(stepId(journey, 'agency')))!;
         expect(moveBlock(journey, stepId(journey, 'postcode'), agencyPage.id, 1).ok).toBe(false);
         expect(moveBlock(journey, stepId(journey, 'postcode'), agencyPage.id, 0).ok).toBe(true);
-        expect(movePage(journey, pages[1].id, -1).ok).toBe(false);
+        const pageFirst = movePage(journey, pages[1].id, -1);
+        expect(pageFirst.ok && asksTopicLater(pageFirst.journey)).toBe(true);
     });
 
     it('nudges a block across the page border', () => {
@@ -120,10 +121,8 @@ describe('registration pages', () => {
         };
         expect(pagesOf(grouped)[0].stepIds).toEqual([stepId(journey, 'topic')]);
         expect(pagesOf(grouped)[1].stepIds).toEqual([stepId(journey, 'postcode')]);
-        expect(moveBlock(journey, stepId(journey, 'postcode'), topicPage.id, 1)).toEqual({
-            ok: false,
-            reason: 'topicPage',
-        });
+        const joined = moveBlock(journey, stepId(journey, 'postcode'), topicPage.id, 1);
+        expect(joined.ok && pagesOf(joined.journey)[0].stepIds).toEqual([stepId(journey, 'topic')]);
         expect(addBlock(journey, topicPage.id, { kind: 'question' }, 'new:step-q').ok).toBe(false);
         expect(removePage(journey, topicPage.id)).toEqual({ ok: false, reason: 'topicPage' });
     });

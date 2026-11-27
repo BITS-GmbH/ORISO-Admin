@@ -5030,5 +5030,15 @@
     "registration.language.incomplete": "unvollständig",
     "registration.language.translate": "Fehlende Sprachen übersetzen",
     "journeys.core.language": "Sprache",
-    "journeys.coreHelp.language": "Fragt nach der Sprache der Beratung. Die Liste der Beratungsstellen zeigt dann die mit passender Beraterin oder passendem Berater."
+    "journeys.coreHelp.language": "Fragt nach der Sprache der Beratung. Die Liste der Beratungsstellen zeigt dann die mit passender Beraterin oder passendem Berater.",
+    "journeys.core.age": "Alter",
+    "journeys.core.gender": "Geschlecht",
+    "journeys.core.topics": "Weitere Themen (Mehrfachauswahl)",
+    "journeys.coreHelp.age": "Zahl in Jahren, wird am Gespräch gespeichert.",
+    "journeys.coreHelp.gender": "Männlich, Weiblich, Divers oder Keine Angabe, wird am Gespräch gespeichert.",
+    "journeys.coreHelp.topics": "Die Person kreuzt alle passenden Themen an. Kommt die Themenwahl danach, bietet sie nur die angekreuzten an.",
+    "registration.page.askTopicLater": "Thema später fragen",
+    "registration.topicLater.title": "Dieser Ablauf fragt das Thema nicht zuerst",
+    "registration.topicLater.text": "Dann muss er alle Themen der Registrierung führen. Noch Themen in: {{names}}.",
+    "registration.topicLater.takeAll": "Alle Themen übernehmen"
 }

@@ -20,11 +20,13 @@ import {
     deleteProcess,
     findProcess,
     processOfTopic,
+    processesOf,
     replaceJourney,
     setTopicOffered,
     setTopicProcess,
 } from './registration';
 import { PageBuilder } from './PageBuilder';
+import { asksTopicLater } from './registrationPages';
 import { completeLanguages, translateProcess } from './processTranslation';
 import { LanguageRadioGroup } from '../Journeys/LanguageTabs';
 import { adminTranslator } from '../Journeys/journeyTranslation';
@@ -77,6 +79,17 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
         return other && other.id !== stored.id ? processLabel(other, t) : undefined;
     };
     const moving = process.routes.registration.filter((id) => processOfTopic(journeys, id)?.id !== stored.id);
+    const othersHoldingTopics = asksTopicLater(process)
+        ? processesOf(draft).filter((other) => other.id !== stored.id && other.routes.registration.length > 0)
+        : [];
+    const takeEveryTopic = () =>
+        setDraft(
+            withTopics(
+                draft,
+                stored.id,
+                topics.map((topic) => topic.id),
+            ),
+        );
     const back = () => (dirty ? setLeaving(true) : navigate(overviewPath));
 
     useEffect(() => {
@@ -200,6 +213,19 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
                                     <p>{t(translationError)}</p>
                                 </div>
                             )}
+                            {othersHoldingTopics.length > 0 && (
+                                <div className={styles.warning} role="alert" data-testid="registration-topic-later">
+                                    <p className={styles.noticeTitle}>{t('registration.topicLater.title')}</p>
+                                    <p>
+                                        {t('registration.topicLater.text', {
+                                            names: othersHoldingTopics.map((other) => other.name).join(', '),
+                                        })}
+                                    </p>
+                                    <M3Button variant="tonal" onClick={takeEveryTopic}>
+                                        {t('registration.topicLater.takeAll')}
+                                    </M3Button>
+                                </div>
+                            )}
                             <PageBuilder
                                 language={language}
                                 journey={process}
@@ -248,7 +274,7 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
                     <M3Button
                         variant="filled"
                         loading={saving}
-                        disabled={!dirty || editing || !process.name.trim()}
+                        disabled={!dirty || editing || !process.name.trim() || othersHoldingTopics.length > 0}
                         onClick={() => onSave(draft, base)}
                     >
                         {t('registration.action.save')}

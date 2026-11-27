@@ -5030,5 +5030,15 @@
     "registration.language.incomplete": "incomplete",
     "registration.language.translate": "Translate missing languages",
     "journeys.core.language": "Language",
-    "journeys.coreHelp.language": "Asks for the language of the counselling. The list of centres then shows those with a matching counsellor."
+    "journeys.coreHelp.language": "Asks for the language of the counselling. The list of centres then shows those with a matching counsellor.",
+    "journeys.core.age": "Age",
+    "journeys.core.gender": "Gender",
+    "journeys.core.topics": "Further topics (several)",
+    "journeys.coreHelp.age": "A number of years, stored on the conversation.",
+    "journeys.coreHelp.gender": "Male, female, diverse or not specified, stored on the conversation.",
+    "journeys.coreHelp.topics": "The person ticks every topic that fits. A topic choice after it offers only the ticked ones.",
+    "registration.page.askTopicLater": "Ask for the topic later",
+    "registration.topicLater.title": "This process does not ask for the topic first",
+    "registration.topicLater.text": "It then has to run every topic of the registration. Topics still in: {{names}}.",
+    "registration.topicLater.takeAll": "Take every topic"
 }

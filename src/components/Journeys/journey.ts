@@ -51,6 +51,9 @@ export const CORE_ELEMENTS = [
     'postcode',
     'agency',
     'language',
+    'age',
+    'gender',
+    'topics',
     'username',
     'consent',
     'email',
@@ -87,6 +90,10 @@ const CORE_RULES: Record<CoreElementId, ElementRule> = {
     agency: { phases: ['departure'], types: MAIL, keep: true },
     // Narrows the centres to those with a counsellor speaking the chosen language (ADR-039).
     language: { phases: ['departure'], types: MAIL },
+    // Fill the session's own fields: age, gender, and the topics besides the main one (ADR-039).
+    age: { phases: ['departure'], types: MAIL },
+    gender: { phases: ['departure'], types: MAIL },
+    topics: { phases: ['departure'], types: MAIL },
     username: { phases: ['departure'], types: MAIL, must: true },
     consent: { phases: ['departure'], types: COUNSELLING, must: true },
     email: { phases: ['departure', 'flight'], types: MAIL },
@@ -339,6 +346,18 @@ const CORE_TEXTS: Record<CoreElementId, { title: LangMap; description: LangMap }
             'In welcher Sprache möchten Sie beraten werden?',
             'In which language would you like to be counselled?',
         ),
+    },
+    age: {
+        title: l('Wie alt sind Sie?', 'How old are you?'),
+        description: {},
+    },
+    gender: {
+        title: l('Was ist Ihr Geschlecht?', 'What is your gender?'),
+        description: {},
+    },
+    topics: {
+        title: l('Welche Probleme liegen Ihrer Meinung nach vor?', 'Which problems do you think there are?'),
+        description: l('Mehrfachauswahl möglich.', 'You can choose several.'),
     },
     username: {
         title: l('Benutzername und Passwort', 'User name and password'),
@@ -601,12 +620,18 @@ export const firstFreeIndex = (steps: JourneyStep[]) => (steps[0]?.core === 'top
  * The order the registration depends on: the topic first, and the postcode before the
  * Beratungsstelle, because the postcode finds the centres to choose from.
  */
-export const hasValidOrder = (steps: JourneyStep[]) => {
+/**
+ * `topicLater`: the registration process that runs every topic may ask for the topic after other
+ * blocks (ADR-039); the problems ticked before then narrow the topic choice.
+ */
+export const hasValidOrder = (steps: JourneyStep[], topicLater = false) => {
     const topic = steps.findIndex((step) => step.core === 'topic');
+    const topics = steps.findIndex((step) => step.core === 'topics');
     const postcode = steps.findIndex((step) => step.core === 'postcode');
     const agency = steps.findIndex((step) => step.core === 'agency');
     const language = steps.findIndex((step) => step.core === 'language');
-    if (topic > 0) return false;
+    if (topic > 0 && !topicLater) return false;
+    if (topic >= 0 && topics > topic) return false;
     if (language >= 0 && agency >= 0 && language > agency) return false;
     return postcode < 0 || agency < 0 || postcode < agency;
 };

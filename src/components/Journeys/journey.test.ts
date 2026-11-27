@@ -417,11 +417,19 @@ describe('core elements are used once per journey', () => {
             'postcode',
             'agency',
             'language',
+            'age',
+            'gender',
+            'topics',
             'username',
             'consent',
             'email',
         ]);
-        expect(choices.filter((choice) => !choice.used).map((choice) => choice.id)).toEqual(['language']);
+        expect(choices.filter((choice) => !choice.used).map((choice) => choice.id)).toEqual([
+            'language',
+            'age',
+            'gender',
+            'topics',
+        ]);
     });
 
     it('offers the postcode again once it was removed', () => {
