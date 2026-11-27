@@ -32,7 +32,7 @@ const ruleText = (
     return t('registration.condition.rule.answer', {
         question: source ? sourceLabel(source, language, t) : '?',
         values: rule.optionIds
-            .map((id) => textOf(options.find((option) => option.id === id)?.label, language) || id)
+            .map((id) => `„${textOf(options.find((option) => option.id === id)?.label, language) || id}“`)
             .join(t('registration.condition.or')),
     });
 };

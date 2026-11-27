@@ -58,9 +58,24 @@ interface EditorProps {
     failure?: string;
     onSave: (next: Journey[], base: JourneyBase) => Promise<boolean>;
     onReload: () => void;
+    view: EditorView;
+    onView: (view: EditorView) => void;
 }
 
-const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave, onReload }: EditorProps) => {
+type EditorView = 'pages' | 'flow';
+
+const ProcessEditor = ({
+    stored,
+    journeys,
+    base,
+    topics,
+    saving,
+    failure,
+    onSave,
+    onReload,
+    view,
+    onView,
+}: EditorProps) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const [draft, setDraft] = useState<Journey[]>(journeys);
@@ -70,7 +85,6 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
     const [translating, setTranslating] = useState(false);
     const [translationError, setTranslationError] = useState<string>();
     const [editing, setEditing] = useState(false);
-    const [view, setView] = useState<'pages' | 'flow'>('pages');
     const [flowRefusal, setFlowRefusal] = useState<string>();
     const [deleting, setDeleting] = useState(false);
     const [leaving, setLeaving] = useState(false);
@@ -259,7 +273,7 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
                                     <M3Button
                                         key={candidate}
                                         variant={view === candidate ? 'tonal' : 'text'}
-                                        onClick={() => setView(candidate)}
+                                        onClick={() => onView(candidate)}
                                     >
                                         {t(`registration.view.${candidate}`)}
                                     </M3Button>
@@ -375,6 +389,8 @@ interface RegistrationProcessProps {
 export const RegistrationProcess = ({ processId, store }: RegistrationProcessProps) => {
     const { t } = useTranslation();
     const { status, topics, workspace, save } = useRegistration(store);
+    // Kept outside the editor: it is mounted anew after every save.
+    const [view, setView] = useState<EditorView>('pages');
 
     if (status === 'loading') return <Spinner />;
     if (status !== 'ready') {
@@ -404,6 +420,8 @@ export const RegistrationProcess = ({ processId, store }: RegistrationProcessPro
             failure={workspace.failure}
             onSave={async (next, base) => (await save(next, base)).ok}
             onReload={workspace.reload}
+            view={view}
+            onView={setView}
         />
     );
 };

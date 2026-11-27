@@ -3,13 +3,21 @@ import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
 import CallSplit from '@mui/icons-material/CallSplit';
 import LockOutlined from '@mui/icons-material/LockOutlined';
-import type { Journey, JourneyTopic } from '../Journeys/journey';
+import type { Journey, JourneyTopic, JourneyStep } from '../Journeys/journey';
 import { stepTitle } from '../Journeys/stepText';
 import { pagesOf, setPageCondition, stepsOfPage, type PageResult } from './registrationPages';
 import { conditionSources, mustShow, type PageCondition } from './pageConditions';
 import { conditionText } from './conditionText';
 import { ConditionEditor } from './ConditionEditor';
 import styles from './styles.module.scss';
+
+/** A question block by its first question, like the page list does. */
+const blockName = (step: JourneyStep, language: string, t: Parameters<typeof stepTitle>[2]) =>
+    step.title[language] ||
+    step.questions?.[0]?.label[language] ||
+    step.title.de ||
+    step.questions?.[0]?.label.de ||
+    stepTitle(step, language, t);
 
 interface PageFlowProps {
     journey: Journey;
@@ -40,7 +48,7 @@ export const PageFlow = ({ journey, topics, language, selectedPage, onSelectPage
                     const name =
                         page.title[language] ||
                         page.title.de ||
-                        (steps[0] ? stepTitle(steps[0], language, t) : '') ||
+                        (steps[0] ? blockName(steps[0], language, t) : '') ||
                         t('registration.page.number', { number: index + 1 });
                     const branch = Boolean(page.when);
                     const node = (
@@ -58,7 +66,7 @@ export const PageFlow = ({ journey, topics, language, selectedPage, onSelectPage
                             <span className={styles.help}>
                                 {t('registration.page.number', { number: index + 1 })}
                                 {steps.length > 0 &&
-                                    `: ${steps.map((step) => stepTitle(step, language, t)).join(', ')}`}
+                                    `: ${steps.map((step) => blockName(step, language, t)).join(', ')}`}
                             </span>
                         </button>
                     );

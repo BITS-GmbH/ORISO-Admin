@@ -5072,5 +5072,5 @@
     "registration.condition.source.question": "Question",
     "registration.condition.rule.topic": "the topic is {{values}}",
     "registration.condition.rule.topics": "{{values}} is ticked",
-    "registration.condition.rule.answer": "“{{question}}” is {{values}}"
+    "registration.condition.rule.answer": "{{values}} is chosen for “{{question}}”"
 }

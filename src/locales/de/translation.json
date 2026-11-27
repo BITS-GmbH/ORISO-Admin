@@ -5072,5 +5072,5 @@
     "registration.condition.source.question": "Frage",
     "registration.condition.rule.topic": "das Thema {{values}} ist",
     "registration.condition.rule.topics": "{{values}} angekreuzt ist",
-    "registration.condition.rule.answer": "„{{question}}“ {{values}} ist"
+    "registration.condition.rule.answer": "bei „{{question}}“ {{values}} gewählt ist"
 }
