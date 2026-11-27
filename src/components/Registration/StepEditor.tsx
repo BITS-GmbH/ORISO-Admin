@@ -1,51 +1,52 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { M3Button } from '../M3Button';
-import { FloatingLabelInput } from '../FloatingLabelInput';
-import { MODULE_SOURCE_LANGUAGE } from '../ConversationModules/conversationModule';
 import type { JourneyStep } from '../Journeys/journey';
 import { JourneyQuestionsEditor } from '../Journeys/JourneyQuestionsEditor';
+import { TranslatableField } from '../Journeys/TranslatableField';
 import styles from './styles.module.scss';
-
-const LANGUAGE = MODULE_SOURCE_LANGUAGE;
 
 interface StepEditorProps {
     step: JourneyStep;
+    language: string;
     onApply: (step: JourneyStep) => void;
     onCancel: () => void;
 }
 
-export const StepEditor = ({ step, onApply, onCancel }: StepEditorProps) => {
+/** One block, edited in the language chosen above the pages; other languages show the original. */
+export const StepEditor = ({ step, language, onApply, onCancel }: StepEditorProps) => {
     const { t } = useTranslation();
     const [draft, setDraft] = useState<JourneyStep>(step);
     const fromPlatform = step.kind === 'core' || step.kind === 'addon';
+    const machine = draft.machine ?? [];
 
     return (
         <div className={styles.stepEditor} data-testid={`registration-step-editor-${step.id}`}>
             <p className={styles.help}>
                 {t(fromPlatform ? 'registration.step.platformHelp' : 'registration.step.questionHelp')}
             </p>
-            <FloatingLabelInput
+            <TranslatableField
                 label={t('registration.step.heading')}
-                value={draft.title[LANGUAGE] ?? ''}
-                onChange={(event) => setDraft({ ...draft, title: { ...draft.title, [LANGUAGE]: event.target.value } })}
+                value={draft.title}
+                language={language}
+                machine={machine.includes(language)}
+                onChange={(title) => setDraft({ ...draft, title })}
             />
-            <FloatingLabelInput
+            <TranslatableField
                 label={t('registration.step.line')}
-                value={draft.description[LANGUAGE] ?? ''}
-                onChange={(event) =>
-                    setDraft({ ...draft, description: { ...draft.description, [LANGUAGE]: event.target.value } })
-                }
+                value={draft.description}
+                language={language}
+                machine={machine.includes(language)}
+                onChange={(description) => setDraft({ ...draft, description })}
             />
             {draft.kind === 'question' && (
                 <JourneyQuestionsEditor
                     questions={draft.questions ?? []}
-                    language={LANGUAGE}
-                    machine={[]}
+                    language={language}
+                    machine={machine}
                     onChange={(questions) => setDraft({ ...draft, questions })}
                 />
             )}
-            <p className={styles.help}>{t('registration.step.languagesHint')}</p>
             <div className={styles.footer}>
                 <M3Button variant="text" onClick={onCancel}>
                     {t('registration.action.cancel')}

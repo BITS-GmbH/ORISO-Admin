@@ -41,12 +41,15 @@ import { StepEditor } from './StepEditor';
 import { StepStatus } from './StepStatus';
 import styles from './styles.module.scss';
 
-const LANGUAGE = 'de';
 const popupContainer = (node: HTMLElement) => node.parentElement ?? document.body;
 
 /** What the editor reads on a block: its heading, or for a question block its first question. */
-const blockName = (step: JourneyStep, t: TFunction) =>
-    step.title[LANGUAGE] || step.questions?.[0]?.label[LANGUAGE] || stepTitle(step, LANGUAGE, t);
+const blockName = (step: JourneyStep, language: string, t: TFunction) =>
+    step.title[language] ||
+    step.questions?.[0]?.label[language] ||
+    step.title.de ||
+    step.questions?.[0]?.label.de ||
+    stepTitle(step, language, t);
 
 const newStepLabelKey = (draft: NewStep) => {
     if (draft.kind === 'core') return `journeys.core.${draft.core}`;
@@ -66,9 +69,17 @@ interface PageBuilderProps {
     onSelectPage: (index: number) => void;
     selectedPage: number;
     onEditing: (editing: boolean) => void;
+    language: string;
 }
 
-export const PageBuilder = ({ journey, onChange, onSelectPage, selectedPage, onEditing }: PageBuilderProps) => {
+export const PageBuilder = ({
+    journey,
+    onChange,
+    onSelectPage,
+    selectedPage,
+    onEditing,
+    language,
+}: PageBuilderProps) => {
     const { t } = useTranslation();
     const [editing, setEditingState] = useState<string>();
     const [refusal, setRefusal] = useState<PageRefusal>();
@@ -153,7 +164,7 @@ export const PageBuilder = ({ journey, onChange, onSelectPage, selectedPage, onE
                         </section>
                     );
                 }
-                const pageName = page.title[LANGUAGE] || t('registration.page.number', { number: pageIndex + 1 });
+                const pageName = page.title[language] || t('registration.page.number', { number: pageIndex + 1 });
                 if (isAccountPage(journey, page)) {
                     return (
                         <section
@@ -180,14 +191,16 @@ export const PageBuilder = ({ journey, onChange, onSelectPage, selectedPage, onE
                             </div>
                             <ol className={styles.steps}>
                                 {blocks.map((step) => {
-                                    const name = blockName(step, t);
+                                    const name = blockName(step, language, t);
                                     const open = editing === step.id;
                                     return (
                                         <li key={step.id} className={styles.stepItem}>
                                             <div className={styles.step}>
                                                 <span className={styles.stepText}>
                                                     <strong>{name}</strong>
-                                                    <span className={styles.help}>{step.description[LANGUAGE]}</span>
+                                                    <span className={styles.help}>
+                                                        {step.description[language] || step.description.de}
+                                                    </span>
                                                 </span>
                                                 <StepStatus step={step} />
                                                 <span className={styles.rowActions}>
@@ -209,6 +222,7 @@ export const PageBuilder = ({ journey, onChange, onSelectPage, selectedPage, onE
                                             {open && (
                                                 <StepEditor
                                                     step={step}
+                                                    language={language}
                                                     onApply={({ id, ...patch }) => {
                                                         onChange(updateStep(journey, 'departure', id, patch));
                                                         setEditing(undefined);
@@ -241,11 +255,11 @@ export const PageBuilder = ({ journey, onChange, onSelectPage, selectedPage, onE
                             </span>
                             <FloatingLabelInput
                                 label={t('registration.page.title')}
-                                placeholder={blocks[0] ? stepTitle(blocks[0], LANGUAGE, t) : undefined}
-                                value={page.title[LANGUAGE] ?? ''}
+                                placeholder={blocks[0] ? blockName(blocks[0], language, t) : undefined}
+                                value={page.title[language] ?? ''}
                                 onChange={(event) =>
                                     apply(
-                                        renamePage(journey, page.id, { ...page.title, [LANGUAGE]: event.target.value }),
+                                        renamePage(journey, page.id, { ...page.title, [language]: event.target.value }),
                                     )
                                 }
                             />
@@ -285,7 +299,7 @@ export const PageBuilder = ({ journey, onChange, onSelectPage, selectedPage, onE
                                 <li className={styles.emptyPage}>{t('registration.page.empty')}</li>
                             )}
                             {blocks.map((step, index) => {
-                                const name = blockName(step, t);
+                                const name = blockName(step, language, t);
                                 const open = editing === step.id;
                                 const movable = step.core !== 'topic';
                                 return (
@@ -319,7 +333,9 @@ export const PageBuilder = ({ journey, onChange, onSelectPage, selectedPage, onE
                                             </span>
                                             <span className={styles.stepText}>
                                                 <strong>{name}</strong>
-                                                <span className={styles.help}>{step.description[LANGUAGE]}</span>
+                                                <span className={styles.help}>
+                                                    {step.description[language] || step.description.de}
+                                                </span>
                                             </span>
                                             <StepStatus step={step} />
                                             <span className={styles.rowActions}>
@@ -355,6 +371,7 @@ export const PageBuilder = ({ journey, onChange, onSelectPage, selectedPage, onE
                                         {open && (
                                             <StepEditor
                                                 step={step}
+                                                language={language}
                                                 onApply={({ id, ...patch }) => {
                                                     onChange(updateStep(journey, 'departure', id, patch));
                                                     setEditing(undefined);

@@ -481,3 +481,11 @@ $error: var(--m3-error, #ba1a1a);
         border-radius: 0;
     }
 }
+
+.languageBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: mui.$mui-unit * 1.5;
+}

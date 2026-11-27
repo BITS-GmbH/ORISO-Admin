@@ -5024,5 +5024,9 @@
     "registration.flow.access": "Access",
     "registration.flow.accessHelp": "Username, password, consent: the last page of every process.",
     "registration.preview.phone": "Phone preview",
-    "registration.preview.desktop": "Desktop preview"
+    "registration.preview.desktop": "Desktop preview",
+    "registration.language.label": "Language of the texts",
+    "registration.language.complete": "complete",
+    "registration.language.incomplete": "incomplete",
+    "registration.language.translate": "Translate missing languages"
 }

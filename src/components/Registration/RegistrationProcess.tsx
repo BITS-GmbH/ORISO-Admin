@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ArrowBack from '@mui/icons-material/ArrowBack';
 import DeleteOutline from '@mui/icons-material/DeleteOutlineOutlined';
+import TranslateOutlined from '@mui/icons-material/TranslateOutlined';
 import Spinner from '../Spinner/Spinner';
 import { Card } from '../Card';
 import { M3Button } from '../M3Button';
@@ -24,6 +25,11 @@ import {
     setTopicProcess,
 } from './registration';
 import { PageBuilder } from './PageBuilder';
+import { completeLanguages, translateProcess } from './processTranslation';
+import { LanguageRadioGroup } from '../Journeys/LanguageTabs';
+import { adminTranslator } from '../Journeys/journeyTranslation';
+import { getTranslationErrorKey } from '../Tenants/LegalSettings/utils/translationErrors';
+import { MODULE_LANGUAGES, MODULE_SOURCE_LANGUAGE } from '../ConversationModules/conversationModule';
 import { PagePreview, type PreviewDevice } from './PagePreview';
 import { processLabel, useRegistration } from './useRegistration';
 import styles from './styles.module.scss';
@@ -55,10 +61,14 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
     const [draft, setDraft] = useState<Journey[]>(journeys);
     const [selectedPage, setSelectedPage] = useState(0);
     const [device, setDevice] = useState<PreviewDevice>('phone');
+    const [language, setLanguage] = useState<string>(MODULE_SOURCE_LANGUAGE);
+    const [translating, setTranslating] = useState(false);
+    const [translationError, setTranslationError] = useState<string>();
     const [editing, setEditing] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [leaving, setLeaving] = useState(false);
     const process = findProcess(draft, stored.id) ?? stored;
+    const complete = completeLanguages(process);
     const dirty = JSON.stringify(draft) !== JSON.stringify(journeys);
     const isDefault = defaultProcessOf(journeys)?.id === stored.id;
     const setProcess = (next: Journey) => setDraft(replaceJourney(draft, next));
@@ -152,7 +162,46 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
                                 {t('registration.page.heading')}
                             </h3>
                             <p className={styles.help}>{t('registration.page.intro')}</p>
+                            <div className={styles.languageBar}>
+                                <LanguageRadioGroup
+                                    label={t('registration.language.label')}
+                                    value={language}
+                                    onChange={setLanguage}
+                                    options={MODULE_LANGUAGES.map((code) => ({
+                                        language: code,
+                                        state: complete.includes(code)
+                                            ? t('registration.language.complete')
+                                            : t('registration.language.incomplete'),
+                                        mark: complete.includes(code) ? '✓' : undefined,
+                                    }))}
+                                />
+                                <M3Button
+                                    variant="tonal"
+                                    icon={<TranslateOutlined />}
+                                    loading={translating}
+                                    disabled={editing || complete.length === MODULE_LANGUAGES.length}
+                                    onClick={async () => {
+                                        setTranslationError(undefined);
+                                        setTranslating(true);
+                                        try {
+                                            setProcess(await translateProcess(process, adminTranslator));
+                                        } catch (error) {
+                                            setTranslationError(getTranslationErrorKey(error));
+                                        } finally {
+                                            setTranslating(false);
+                                        }
+                                    }}
+                                >
+                                    {t('registration.language.translate')}
+                                </M3Button>
+                            </div>
+                            {translationError && (
+                                <div className={styles.warning} role="alert">
+                                    <p>{t(translationError)}</p>
+                                </div>
+                            )}
                             <PageBuilder
+                                language={language}
                                 journey={process}
                                 onChange={setProcess}
                                 selectedPage={selectedPage}
@@ -167,6 +216,7 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
                             onPageIndex={setSelectedPage}
                             device={device}
                             onDevice={setDevice}
+                            language={language}
                         />
                     </div>
 

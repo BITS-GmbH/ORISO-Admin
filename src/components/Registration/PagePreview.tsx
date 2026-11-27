@@ -20,6 +20,8 @@ interface PagePreviewProps {
     onPageIndex: (index: number) => void;
     device: PreviewDevice;
     onDevice: (device: PreviewDevice) => void;
+    /** The language the admin edits in; the preview reads in it too. */
+    language: string;
 }
 
 /** The width the frame has on screen, so the desktop page can be drawn at full size and scaled down. */
@@ -40,8 +42,8 @@ const useWidth = () => {
  * The registration itself, in a frame: the Frontend's preview route renders the draft with the
  * screens advice seekers get. Both run on the same host, so messages stay on this origin.
  */
-export const PagePreview = ({ journey, pageIndex, onPageIndex, device, onDevice }: PagePreviewProps) => {
-    const { t, i18n } = useTranslation();
+export const PagePreview = ({ journey, pageIndex, onPageIndex, device, onDevice, language }: PagePreviewProps) => {
+    const { t } = useTranslation();
     const frame = useRef<HTMLIFrameElement>(null);
     const [ready, setReady] = useState(false);
     const { box, width } = useWidth();
@@ -68,11 +70,11 @@ export const PagePreview = ({ journey, pageIndex, onPageIndex, device, onDevice 
                 type: 'oriso:process-preview',
                 journey: { ...journey, pages },
                 page: index,
-                language: i18n.language,
+                language,
             },
             window.location.origin,
         );
-    }, [ready, journey, pages, index, i18n.language]);
+    }, [ready, journey, pages, index, language]);
 
     return (
         <aside
