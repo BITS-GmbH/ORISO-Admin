@@ -58,8 +58,15 @@ const withAccountPageLast = (journey: Journey, pages: JourneyPage[]): JourneyPag
         pages.find((page) => page.stepIds.includes(account[0])) ??
         pages.find((page) => page.stepIds.some((id) => account.includes(id)));
     const rest = pages
-        .map((page) => ({ ...page, stepIds: page.stepIds.filter((id) => !account.includes(id)) }))
-        .filter((page) => page.stepIds.length > 0 || (page.id !== home?.id && Object.values(page.title).some(Boolean)));
+        .map((page) => ({
+            ...page,
+            id: page.id === home?.id ? `${page.id}:rest` : page.id,
+            title: page.id === home?.id ? {} : page.title,
+            stepIds: page.stepIds.filter((id) => !account.includes(id)),
+            wasEmpty: page.stepIds.length === 0,
+        }))
+        .filter((page) => page.stepIds.length > 0 || page.wasEmpty)
+        .map(({ wasEmpty, ...page }) => page);
     return [...rest, { id: home?.id ?? 'page:account', title: home?.title ?? {}, stepIds: account }];
 };
 

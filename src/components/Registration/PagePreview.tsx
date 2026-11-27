@@ -51,13 +51,15 @@ export const PagePreview = ({ journey, pageIndex, onPageIndex, device, onDevice 
 
     useEffect(() => {
         const receive = (event: MessageEvent) => {
-            if (event.origin === window.location.origin && event.data?.type === 'oriso:process-preview-ready') {
-                setReady(true);
+            if (event.origin !== window.location.origin) return;
+            if (event.data?.type === 'oriso:process-preview-ready') setReady(true);
+            if (event.data?.type === 'oriso:process-preview-page' && typeof event.data.page === 'number') {
+                onPageIndex(event.data.page);
             }
         };
         window.addEventListener('message', receive);
         return () => window.removeEventListener('message', receive);
-    }, []);
+    }, [onPageIndex]);
 
     useEffect(() => {
         if (!ready) return;

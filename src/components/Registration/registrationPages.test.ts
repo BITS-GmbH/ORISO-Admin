@@ -130,6 +130,8 @@ describe('registration pages', () => {
         const journey = standard();
         const access = pagesOf(journey).at(-1)!;
         const added = ok(addPage(journey, 'new:page-x', {}));
+        expect(pagesOf(added)).toHaveLength(pagesOf(journey).length + 1);
+        expect(pagesOf(added).at(-2)!.id).toBe('new:page-x');
         expect(pagesOf(added).at(-1)!.id).toBe(access.id);
         const withoutEmail = ok(removeBlock(journey, stepId(journey, 'email')));
         const back = ok(
@@ -140,5 +142,17 @@ describe('registration pages', () => {
             'consent',
             'email',
         ]);
+    });
+
+    it('keeps other blocks that were stored on the access page', () => {
+        const journey = ok(addBlock(standard(), pagesOf(standard())[1].id, { kind: 'question' }, 'new:step-q'));
+        const accessId = pagesOf(journey).at(-1)!.id;
+        const stored = {
+            ...journey,
+            pages: pagesOf(journey).map((page) =>
+                page.id === accessId ? { ...page, stepIds: ['new:step-q', ...page.stepIds] } : page,
+            ),
+        };
+        expect(pagesOf(stored).flatMap((page) => page.stepIds)).toContain('new:step-q');
     });
 });
