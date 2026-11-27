@@ -1,0 +1,141 @@
+@use '../../styles/muiSpacing' as mui;
+
+$outline: var(--m3-outline-variant, #c4c7c7);
+$route: var(--m3-outline, #747878);
+$muted: var(--m3-on-surface-variant, #444748);
+$text: var(--m3-on-surface, #1b1b1c);
+$error: var(--m3-error, #ba1a1a);
+
+.page,
+.cardBody,
+.dialogBody {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: mui.$mui-unit * 2;
+}
+
+.page {
+    gap: mui.$mui-unit * 3;
+}
+
+.help {
+    margin: 0;
+    color: $muted;
+    font-size: 14px;
+    letter-spacing: 0.25px;
+    line-height: 20px;
+}
+
+.rows,
+.steps {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    margin: 0;
+    gap: mui.$mui-unit;
+    list-style: none;
+}
+
+.row,
+.step {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    padding: mui.$mui-unit * 1.5 mui.$mui-unit * 2;
+    border: 1px solid $outline;
+    border-radius: 12px;
+    color: $text;
+    gap: mui.$mui-unit * 1.5;
+}
+
+.rowText,
+.stepText {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    overflow-wrap: anywhere;
+}
+
+.stepNumber {
+    flex: 0 0 auto;
+    color: $muted;
+    font-variant-numeric: tabular-nums;
+}
+
+.stepBadge {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    padding: 2px mui.$mui-unit;
+    border: 1px solid $route;
+    border-radius: 8px;
+    color: $muted;
+    font-size: 12px;
+    gap: 4px;
+}
+
+.rowActions {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+}
+
+.block {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding: mui.$mui-unit * 2;
+    border: 1px solid $outline;
+    border-radius: 12px;
+    gap: mui.$mui-unit * 1.5;
+}
+
+.blockTitle {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+}
+
+.notice,
+.warning {
+    display: flex;
+    flex-direction: column;
+    padding: mui.$mui-unit * 1.5 mui.$mui-unit * 2;
+    border: 1px solid $outline;
+    border-left: 4px solid $route;
+    border-radius: 12px;
+    color: $text;
+    gap: mui.$mui-unit;
+
+    p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 20px;
+    }
+}
+
+.warning {
+    border-left-color: $error;
+}
+
+.noticeTitle {
+    font-weight: 600;
+}
+
+.footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: mui.$mui-unit;
+}
+
+@media (max-width: 600px) {
+    .step {
+        flex-wrap: wrap;
+    }
+}

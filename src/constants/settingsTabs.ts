@@ -1,6 +1,7 @@
 import routePathNames from '../appConfig';
 import { PermissionAction } from '../enums/PermissionAction';
 import { Resource } from '../enums/Resource';
+import { runtimeConfig } from '../config/runtimeConfig';
 
 export type SettingsTab = {
     to: string;
@@ -51,6 +52,12 @@ export const getSettingsTabs = ({
                 titleKey: 'settings.subhead.topics',
                 iconName: 'topics',
             },
+            can(PermissionAction.Update, Resource.Tenant) &&
+                runtimeConfig.journeysEnabled && {
+                    to: `${base}/registration`,
+                    titleKey: 'settings.subhead.registration',
+                    iconName: 'topics',
+                },
             // Platform level of the Erstantwort chain: overrides the built-in Caritas texts.
             can(PermissionAction.Update, Resource.Tenant) && {
                 to: `${base}/greeting`,

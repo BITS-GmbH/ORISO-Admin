@@ -275,6 +275,7 @@ export interface JourneyLink {
     topicIds: number[];
     /** Preselected Beratungsstelle; without one the person is matched as in the registration. */
     agencyName?: string;
+    agencyId?: number;
 }
 
 export interface JourneyRoutes {
