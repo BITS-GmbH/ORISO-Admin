@@ -160,12 +160,7 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
                             />
                             <p className={styles.help}>{t('registration.questions.runtimeHint')}</p>
                         </section>
-                        <PagePreview
-                            journey={process}
-                            topics={topics.filter((topic) => process.routes.registration.includes(topic.id))}
-                            pageIndex={selectedPage}
-                            onPageIndex={setSelectedPage}
-                        />
+                        <PagePreview journey={process} pageIndex={selectedPage} onPageIndex={setSelectedPage} />
                     </div>
 
                     {!isDefault && (

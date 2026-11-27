@@ -4990,10 +4990,6 @@
     "registration.preview.label": "Phone preview",
     "registration.preview.page": "Page {{number}} of {{total}}",
     "registration.preview.previous": "Previous page",
-    "registration.preview.next": "Next",
-    "registration.preview.finish": "Register",
-    "registration.preview.username": "User name",
-    "registration.preview.password": "Password",
     "registration.saveFailure.conflict.title": "Someone else saved in the meantime",
     "registration.saveFailure.conflict.text": "Saving stopped so nothing gets overwritten. Reload, check what is stored, then go on editing.",
     "registration.saveFailure.conflict.reload": "Reload",
@@ -5012,5 +5008,10 @@
     "registration.page.preview": "Show {{name}} in the preview",
     "registration.page.topicTitle": "Page 1: choose a topic",
     "registration.page.topicHelp": "Fixed for every process. The chosen topic decides which process follows, so nothing else sits on this page.",
-    "registration.refusal.topicPage": "Page 1 belongs to the topic choice: it stays first and holds nothing else."
+    "registration.refusal.topicPage": "Page 1 belongs to the topic choice: it stays first and holds nothing else.",
+    "registration.page.accountTitle": "Page {{number}}: access",
+    "registration.page.accountHelp": "Fixed as the last page: username, password, consent and (optional) e-mail stand together. Its button completes the registration.",
+    "registration.refusal.accountLast": "Access stays the last page, and nothing else sits on it.",
+    "registration.preview.nextPage": "Next page",
+    "registration.preview.hint": "The real registration with your draft. Nothing is sent from here."
 }

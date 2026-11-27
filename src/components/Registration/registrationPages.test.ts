@@ -12,12 +12,14 @@ import {
     removePage,
     renamePage,
     stepsOfPage,
+    withPages,
     type PageResult,
 } from './registrationPages';
 
 const topics = [{ id: 1, name: 'Alkohol' }];
 const standard = (): Journey => shippedJourneys(topics).find((j) => j.conversationType === 'AGENCY_COUNSELLING')!;
 const cores = (journey: Journey) => journey.phases.departure.map((step) => step.core ?? step.kind);
+const withPagesOf = (journey: Journey) => withPages(journey, pagesOf(journey));
 const ok = (result: PageResult) => {
     if (!result.ok) throw new Error(`refused: ${result.reason}`);
     return result.journey;
@@ -27,18 +29,25 @@ const stepId = (journey: Journey, core: string) => journey.phases.departure.find
 describe('registration pages', () => {
     it('shows every step as its own page while nothing is grouped', () => {
         const journey = standard();
-        expect(pagesOf(journey)).toHaveLength(journey.phases.departure.length);
+        expect(pagesOf(journey)).toHaveLength(4);
     });
 
-    it('groups account, e-mail and consent on one page and keeps the step order in line', () => {
-        let journey = standard();
-        const pages = pagesOf(journey);
-        const accountPage = pages.find((page) => page.stepIds.includes(stepId(journey, 'username')))!;
-        journey = ok(moveBlock(journey, stepId(journey, 'email'), accountPage.id, 1));
-        journey = ok(moveBlock(journey, stepId(journey, 'consent'), accountPage.id, 2));
-        const grouped = pagesOf(journey).find((page) => page.id === accountPage.id)!;
-        expect(stepsOfPage(journey, grouped).map((step) => step.core)).toEqual(['username', 'email', 'consent']);
-        expect(cores(journey)).toEqual(['topic', 'postcode', 'agency', 'username', 'email', 'consent']);
+    it('puts username, consent and e-mail together on a fixed last page', () => {
+        const journey = standard();
+        const last = pagesOf(journey).at(-1)!;
+        expect(stepsOfPage(journey, last).map((step) => step.core)).toEqual(['username', 'consent', 'email']);
+        expect(cores(ok(withPagesOf(journey)))).toEqual([
+            'topic',
+            'postcode',
+            'agency',
+            'username',
+            'consent',
+            'email',
+        ]);
+        expect(moveBlock(journey, stepId(journey, 'email'), pagesOf(journey)[1].id, 0)).toEqual({
+            ok: false,
+            reason: 'accountLast',
+        });
     });
 
     it('keeps the topic choice first and the postcode before the centre', () => {
@@ -56,20 +65,20 @@ describe('registration pages', () => {
 
     it('nudges a block across the page border', () => {
         const journey = standard();
-        const email = stepId(journey, 'email');
-        const moved = ok(nudgeBlock(journey, email, -1));
-        const page = pagesOf(moved).find((candidate) => candidate.stepIds.includes(email))!;
-        expect(page.stepIds).toEqual([stepId(journey, 'consent'), email]);
+        const agency = stepId(journey, 'agency');
+        const moved = ok(nudgeBlock(journey, agency, -1));
+        const page = pagesOf(moved).find((candidate) => candidate.stepIds.includes(agency))!;
+        expect(page.stepIds).toEqual([stepId(journey, 'postcode'), agency]);
     });
 
     it('adds pages and questions, and a removed page hands its blocks on', () => {
         let journey = ok(addPage(standard(), 'new:page-1', { de: 'Über dich' }));
         journey = ok(addBlock(journey, 'new:page-1', { kind: 'question' }, 'new:step-q'));
-        const last = pagesOf(journey).at(-1)!;
+        const last = pagesOf(journey).at(-2)!;
         expect(last.title.de).toBe('Über dich');
         expect(last.stepIds).toEqual(['new:step-q']);
         const removed = ok(removePage(journey, 'new:page-1'));
-        expect(pagesOf(removed).at(-1)!.stepIds.at(-1)).toBe('new:step-q');
+        expect(pagesOf(removed).at(-2)!.stepIds.at(-1)).toBe('new:step-q');
         expect(ok(removeBlock(removed, 'new:step-q')).phases.departure.some((step) => step.id === 'new:step-q')).toBe(
             false,
         );
@@ -86,18 +95,18 @@ describe('registration pages', () => {
                 .flatMap((page) => page.stepIds)
                 .every((id) => copyStepIds.has(id)),
         ).toBe(true);
-        expect(pagesOf(copy).at(-1)!.title.de).toBe('Zugang');
+        expect(pagesOf(copy).at(-2)!.title.de).toBe('Zugang');
     });
 
     it('drops a page nobody named once its last block moves away, and keeps a named one', () => {
         const journey = standard();
-        const consent = stepId(journey, 'consent');
-        const accountPage = pagesOf(journey).find((page) => page.stepIds.includes(stepId(journey, 'username')))!;
+        const agency = stepId(journey, 'agency');
+        const postcodePage = pagesOf(journey).find((page) => page.stepIds.includes(stepId(journey, 'postcode')))!;
         const count = pagesOf(journey).length;
-        expect(pagesOf(ok(moveBlock(journey, consent, accountPage.id, 1)))).toHaveLength(count - 1);
-        const consentPage = pagesOf(journey).find((page) => page.stepIds.includes(consent))!;
-        const named = ok(renamePage(journey, consentPage.id, { de: 'Einwilligung' }));
-        expect(pagesOf(ok(moveBlock(named, consent, accountPage.id, 1)))).toHaveLength(count);
+        expect(pagesOf(ok(moveBlock(journey, agency, postcodePage.id, 1)))).toHaveLength(count - 1);
+        const agencyPage = pagesOf(journey).find((page) => page.stepIds.includes(agency))!;
+        const named = ok(renamePage(journey, agencyPage.id, { de: 'Beratungsstelle' }));
+        expect(pagesOf(ok(moveBlock(named, agency, postcodePage.id, 1)))).toHaveLength(count);
     });
 
     it('keeps the topic choice alone on page 1', () => {
@@ -115,5 +124,21 @@ describe('registration pages', () => {
         });
         expect(addBlock(journey, topicPage.id, { kind: 'question' }, 'new:step-q').ok).toBe(false);
         expect(removePage(journey, topicPage.id)).toEqual({ ok: false, reason: 'topicPage' });
+    });
+
+    it('adds new pages before the access page and takes e-mail back onto it', () => {
+        const journey = standard();
+        const access = pagesOf(journey).at(-1)!;
+        const added = ok(addPage(journey, 'new:page-x', {}));
+        expect(pagesOf(added).at(-1)!.id).toBe(access.id);
+        const withoutEmail = ok(removeBlock(journey, stepId(journey, 'email')));
+        const back = ok(
+            addBlock(withoutEmail, pagesOf(withoutEmail)[1].id, { kind: 'core', core: 'email' }, 'new:step-mail'),
+        );
+        expect(stepsOfPage(back, pagesOf(back).at(-1)!).map((step) => step.core)).toEqual([
+            'username',
+            'consent',
+            'email',
+        ]);
     });
 });

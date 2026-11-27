@@ -23,6 +23,7 @@ import {
     addBlock,
     addPage,
     canNudge,
+    isAccountPage,
     isTopicPage,
     moveBlock,
     movePage,
@@ -148,6 +149,75 @@ export const PageBuilder = ({ journey, onChange, onSelectPage, selectedPage, onE
                     );
                 }
                 const pageName = page.title[LANGUAGE] || t('registration.page.number', { number: pageIndex + 1 });
+                if (isAccountPage(journey, page)) {
+                    return (
+                        <section
+                            key={page.id}
+                            className={classNames(styles.builderPage, styles.fixedPage, {
+                                [styles.builderPageSelected]: pageIndex === selectedPage,
+                            })}
+                            aria-label={t('registration.page.accountTitle')}
+                            data-testid="registration-page-account"
+                            onFocusCapture={() => onSelectPage(pageIndex)}
+                        >
+                            <div className={styles.fixedPageHeader}>
+                                <LockOutlined aria-hidden />
+                                <span className={styles.stepText}>
+                                    <strong>{t('registration.page.accountTitle', { number: pageIndex + 1 })}</strong>
+                                    <span className={styles.help}>{t('registration.page.accountHelp')}</span>
+                                </span>
+                                <IconButton
+                                    icon={<VisibilityOutlined />}
+                                    size={32}
+                                    ariaLabel={t('registration.page.preview', { name: pageName })}
+                                    onClick={() => onSelectPage(pageIndex)}
+                                />
+                            </div>
+                            <ol className={styles.steps}>
+                                {blocks.map((step) => {
+                                    const name = stepTitle(step, LANGUAGE, t);
+                                    const open = editing === step.id;
+                                    return (
+                                        <li key={step.id} className={styles.stepItem}>
+                                            <div className={styles.step}>
+                                                <span className={styles.stepText}>
+                                                    <strong>{name}</strong>
+                                                    <span className={styles.help}>{step.description[LANGUAGE]}</span>
+                                                </span>
+                                                <StepStatus step={step} />
+                                                <span className={styles.rowActions}>
+                                                    <IconButton
+                                                        icon={<EditOutlined />}
+                                                        size={32}
+                                                        ariaLabel={t('registration.step.edit', { name })}
+                                                        onClick={() => setEditing(open ? undefined : step.id)}
+                                                    />
+                                                    <IconButton
+                                                        icon={<DeleteOutline />}
+                                                        size={32}
+                                                        ariaLabel={t('registration.step.remove', { name })}
+                                                        disabled={!canRemoveStep(step)}
+                                                        onClick={() => apply(removeBlock(journey, step.id))}
+                                                    />
+                                                </span>
+                                            </div>
+                                            {open && (
+                                                <StepEditor
+                                                    step={step}
+                                                    onApply={({ id, ...patch }) => {
+                                                        onChange(updateStep(journey, 'departure', id, patch));
+                                                        setEditing(undefined);
+                                                    }}
+                                                    onCancel={() => setEditing(undefined)}
+                                                />
+                                            )}
+                                        </li>
+                                    );
+                                })}
+                            </ol>
+                        </section>
+                    );
+                }
                 return (
                     <section
                         key={page.id}

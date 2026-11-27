@@ -4990,10 +4990,6 @@
     "registration.preview.label": "Vorschau auf dem Handy",
     "registration.preview.page": "Seite {{number}} von {{total}}",
     "registration.preview.previous": "Vorherige Seite",
-    "registration.preview.next": "Weiter",
-    "registration.preview.finish": "Registrieren",
-    "registration.preview.username": "Benutzername",
-    "registration.preview.password": "Passwort",
     "registration.saveFailure.conflict.title": "Inzwischen hat jemand anderes gespeichert",
     "registration.saveFailure.conflict.text": "Damit nichts überschrieben wird, wurde das Speichern angehalten. Laden Sie neu, prüfen Sie den Stand und ändern Sie dann weiter.",
     "registration.saveFailure.conflict.reload": "Neu laden",
@@ -5012,5 +5008,10 @@
     "registration.page.preview": "{{name}} in der Vorschau zeigen",
     "registration.page.topicTitle": "Seite 1: Themenwahl",
     "registration.page.topicHelp": "Fest für alle Abläufe. Das gewählte Thema entscheidet, welcher Ablauf danach kommt; deshalb steht auf dieser Seite nichts anderes.",
-    "registration.refusal.topicPage": "Seite 1 gehört der Themenwahl: Sie bleibt vorn, und auf ihr steht nichts anderes."
+    "registration.refusal.topicPage": "Seite 1 gehört der Themenwahl: Sie bleibt vorn, und auf ihr steht nichts anderes.",
+    "registration.page.accountTitle": "Seite {{number}}: Zugang",
+    "registration.page.accountHelp": "Fest als letzte Seite: Benutzername, Passwort, Einwilligung und (freiwillig) E-Mail stehen zusammen. Ihr Knopf schließt die Registrierung ab.",
+    "registration.refusal.accountLast": "Der Zugang bleibt die letzte Seite, und auf ihr steht nur der Zugang.",
+    "registration.preview.nextPage": "Nächste Seite",
+    "registration.preview.hint": "Die echte Registrierung mit Ihrem Entwurf. Hier wird nichts abgeschickt."
 }

@@ -310,84 +310,9 @@ $error: var(--m3-error, #ba1a1a);
 }
 
 .phone {
-    display: flex;
-    min-height: 560px;
-    flex-direction: column;
-    padding: mui.$mui-unit * 3 mui.$mui-unit * 2;
+    overflow: hidden;
     border: 8px solid $route;
     border-radius: 32px;
-    background: var(--m3-surface, #ffffff);
-    color: $text;
-    gap: mui.$mui-unit * 1.5;
-}
-
-.previewSteps {
-    display: flex;
-    gap: 4px;
-}
-
-.previewStep,
-.previewStepDone {
-    height: 4px;
-    flex: 1 1 0;
-    border-radius: 2px;
-    background: $outline;
-}
-
-.previewStepDone {
-    background: var(--m3-primary, #a5000a);
-}
-
-.previewTitle {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 500;
-    line-height: 28px;
-}
-
-.previewBlock,
-.previewQuestion {
-    display: flex;
-    flex-direction: column;
-    font-size: 14px;
-    gap: 6px;
-}
-
-.previewField {
-    min-height: 40px;
-    padding: 10px 12px;
-    border: 1px solid $route;
-    border-radius: 8px;
-    color: $muted;
-    font-size: 14px;
-}
-
-.previewChoices {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.previewChoice {
-    padding: 8px 12px;
-    border: 1px solid $outline;
-    border-radius: 8px;
-    font-size: 14px;
-}
-
-.previewMuted {
-    color: $muted;
-    font-size: 12px;
-}
-
-.previewButton {
-    padding: 10px;
-    border-radius: 20px;
-    margin-top: auto;
-    background: var(--m3-primary, #a5000a);
-    color: var(--m3-on-primary, #ffffff);
-    font-size: 14px;
-    text-align: center;
 }
 
 @media (max-width: 1100px) {
@@ -431,4 +356,12 @@ $error: var(--m3-error, #ba1a1a);
     align-items: center;
     color: $text;
     gap: mui.$mui-unit * 1.5;
+}
+
+.previewFrame {
+    width: 100%;
+    height: 640px;
+    border: 0;
+    border-radius: 24px;
+    background: var(--m3-surface, #ffffff);
 }

@@ -16,13 +16,23 @@ import type { LangMap } from '../ConversationModules/conversationModule';
  * Beratungsstelle) keep holding and the server checks them as before.
  */
 
-export type PageRefusal = 'order' | 'topicPage';
+export type PageRefusal = 'order' | 'topicPage' | 'accountLast';
 
 export type PageResult = { ok: true; journey: Journey } | { ok: false; reason: PageRefusal };
 
 const steps = (journey: Journey) => journey.phases.departure;
 
 const stepPage = (step: JourneyStep): JourneyPage => ({ id: `page:${step.id}`, title: {}, stepIds: [step.id] });
+
+const ACCOUNT_CORES = ['username', 'consent', 'email'];
+
+/** The registration's access screen shows username, password, consent and e-mail together. */
+export const accountStepsOf = (journey: Journey) =>
+    ACCOUNT_CORES.map((core) => steps(journey).find((step) => step.core === core)).filter(
+        (step): step is JourneyStep => step !== undefined,
+    );
+
+export const isAccountStep = (step: JourneyStep) => ACCOUNT_CORES.includes(step.core ?? '');
 
 const topicOf = (journey: Journey) => steps(journey).find((step) => step.core === 'topic');
 
@@ -41,8 +51,23 @@ const withTopicPageFirst = (journey: Journey, pages: JourneyPage[]): JourneyPage
     return [{ id: home?.id ?? stepPage(topic).id, title: home?.title ?? {}, stepIds: [topic.id] }, ...rest];
 };
 
+const withAccountPageLast = (journey: Journey, pages: JourneyPage[]): JourneyPage[] => {
+    const account = accountStepsOf(journey).map((step) => step.id);
+    if (account.length === 0) return pages;
+    const home =
+        pages.find((page) => page.stepIds.includes(account[0])) ??
+        pages.find((page) => page.stepIds.some((id) => account.includes(id)));
+    const rest = pages
+        .map((page) => ({ ...page, stepIds: page.stepIds.filter((id) => !account.includes(id)) }))
+        .filter((page) => page.stepIds.length > 0 || (page.id !== home?.id && Object.values(page.title).some(Boolean)));
+    return [...rest, { id: home?.id ?? 'page:account', title: home?.title ?? {}, stepIds: account }];
+};
+
 export const isTopicPage = (journey: Journey, page: JourneyPage) =>
     page.stepIds.length === 1 && page.stepIds[0] === topicOf(journey)?.id;
+
+export const isAccountPage = (journey: Journey, page: JourneyPage) =>
+    page.stepIds.length > 0 && page.stepIds.every((id) => accountStepsOf(journey).some((step) => step.id === id));
 
 /** The stored pages, cleaned: unknown steps dropped, steps on no page appended one page each. */
 export const pagesOf = (journey: Journey): JourneyPage[] => {
@@ -57,7 +82,7 @@ export const pagesOf = (journey: Journey): JourneyPage[] => {
         }),
     }));
     const loose = steps(journey).filter((step) => !seen.has(step.id));
-    return withTopicPageFirst(journey, [...stored, ...loose.map(stepPage)]);
+    return withTopicPageFirst(journey, withAccountPageLast(journey, [...stored, ...loose.map(stepPage)]));
 };
 
 export const stepsOfPage = (journey: Journey, page: JourneyPage): JourneyStep[] =>
@@ -78,6 +103,13 @@ export const withPages = (journey: Journey, pages: JourneyPage[]): PageResult =>
         return { ok: false, reason: 'topicPage' };
     }
     if (!hasValidOrder(ordered)) return { ok: false, reason: 'order' };
+    const accountIds = accountStepsOf(journey).map((step) => step.id);
+    if (accountIds.length > 0) {
+        const last = pages[pages.length - 1];
+        const onLast = last?.stepIds.join() === accountIds.join();
+        const elsewhere = pages.slice(0, -1).some((page) => page.stepIds.some((id) => accountIds.includes(id)));
+        if (!onLast || elsewhere) return { ok: false, reason: 'accountLast' };
+    }
     return { ok: true, journey: { ...journey, pages, phases: { ...journey.phases, departure: ordered } } };
 };
 
@@ -96,6 +128,7 @@ const withoutEmptied = (before: JourneyPage[], after: JourneyPage[]) => {
 export const moveBlock = (journey: Journey, stepId: string, toPageId: string, index: number): PageResult => {
     const step = steps(journey).find((candidate) => candidate.id === stepId);
     if (!step || step.core === 'topic') return { ok: false, reason: 'topicPage' };
+    if (isAccountStep(step)) return { ok: false, reason: 'accountLast' };
     return update(journey, (pages) => {
         const without = pages.map((page) => ({ ...page, stepIds: page.stepIds.filter((id) => id !== stepId) }));
         const moved = without.map((page) => {
@@ -127,7 +160,8 @@ export const canNudge = (journey: Journey, stepId: string, direction: -1 | 1) =>
 
 export const addPage = (journey: Journey, id: string, title: LangMap, afterPageId?: string): PageResult =>
     update(journey, (pages) => {
-        const at = afterPageId ? pages.findIndex((page) => page.id === afterPageId) + 1 : pages.length;
+        const end = accountStepsOf(journey).length > 0 ? pages.length - 1 : pages.length;
+        const at = afterPageId ? pages.findIndex((page) => page.id === afterPageId) + 1 : end;
         const next = [...pages];
         next.splice(at > 0 ? at : pages.length, 0, { id, title, stepIds: [] });
         return next;
@@ -175,6 +209,10 @@ export const addBlock = (journey: Journey, pageId: string, draft: NewStep, id: s
     const pages = pagesOf(journey);
     const added = addStep(journey, 'departure', draft, id);
     if (added === journey) return { ok: false, reason: 'order' };
+    const created = added.phases.departure.find((step) => step.id === id);
+    if (created && isAccountStep(created)) {
+        return withPages(added, pagesOf({ ...added, pages }));
+    }
     return withPages(
         added,
         pages.map((page) => (page.id === pageId ? { ...page, stepIds: [...page.stepIds, id] } : page)),
