@@ -50,6 +50,7 @@ export const CORE_ELEMENTS = [
     'topic',
     'postcode',
     'agency',
+    'language',
     'username',
     'consent',
     'email',
@@ -84,6 +85,8 @@ const CORE_RULES: Record<CoreElementId, ElementRule> = {
     // The postcode often finds several centres: the centre is fixed only by this step, or before it
     // by a link or subdomain of its own (Frank, 2026-11-18).
     agency: { phases: ['departure'], types: MAIL, keep: true },
+    // Narrows the centres to those with a counsellor speaking the chosen language (ADR-039).
+    language: { phases: ['departure'], types: MAIL },
     username: { phases: ['departure'], types: MAIL, must: true },
     consent: { phases: ['departure'], types: COUNSELLING, must: true },
     email: { phases: ['departure', 'flight'], types: MAIL },
@@ -329,6 +332,13 @@ const CORE_TEXTS: Record<CoreElementId, { title: LangMap; description: LangMap }
     agency: {
         title: l('Beratungsstelle wählen', 'Choose a counselling centre'),
         description: l('Wählen Sie eine Beratungsstelle aus der Liste.', 'Choose a counselling centre from the list.'),
+    },
+    language: {
+        title: l('Sprache', 'Language'),
+        description: l(
+            'In welcher Sprache möchten Sie beraten werden?',
+            'In which language would you like to be counselled?',
+        ),
     },
     username: {
         title: l('Benutzername und Passwort', 'User name and password'),
@@ -595,7 +605,9 @@ export const hasValidOrder = (steps: JourneyStep[]) => {
     const topic = steps.findIndex((step) => step.core === 'topic');
     const postcode = steps.findIndex((step) => step.core === 'postcode');
     const agency = steps.findIndex((step) => step.core === 'agency');
+    const language = steps.findIndex((step) => step.core === 'language');
     if (topic > 0) return false;
+    if (language >= 0 && agency >= 0 && language > agency) return false;
     return postcode < 0 || agency < 0 || postcode < agency;
 };
 

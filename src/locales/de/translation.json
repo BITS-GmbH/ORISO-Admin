@@ -4985,7 +4985,7 @@
     "registration.page.remove": "{{name}} entfernen (Bausteine wandern auf die Seite davor)",
     "registration.add.label": "Baustein hinzufügen",
     "registration.add.toPage": "Baustein zu {{name}} hinzufügen",
-    "registration.refusal.order": "So geht es nicht: Die Postleitzahl muss vor der Beratungsstelle kommen, die sie findet.",
+    "registration.refusal.order": "So geht es nicht: Postleitzahl und Sprache müssen vor der Beratungsstelle kommen, die sie finden.",
     "registration.preview.label": "Vorschau auf dem Handy",
     "registration.preview.page": "Seite {{number}} von {{total}}",
     "registration.preview.previous": "Vorherige Seite",
@@ -5028,5 +5028,7 @@
     "registration.language.label": "Sprache der Texte",
     "registration.language.complete": "vollständig",
     "registration.language.incomplete": "unvollständig",
-    "registration.language.translate": "Fehlende Sprachen übersetzen"
+    "registration.language.translate": "Fehlende Sprachen übersetzen",
+    "journeys.core.language": "Sprache",
+    "journeys.coreHelp.language": "Fragt nach der Sprache der Beratung. Die Liste der Beratungsstellen zeigt dann die mit passender Beraterin oder passendem Berater."
 }

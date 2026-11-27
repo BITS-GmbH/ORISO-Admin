@@ -162,4 +162,12 @@ describe('registration pages', () => {
         expect(Object.keys(question.label)).toEqual(['de']);
         expect(question.options?.every((option) => Object.keys(option.label).join() === 'de')).toBe(true);
     });
+
+    it('keeps the language before the centre it narrows', () => {
+        const journey = standard();
+        const agencyPage = pagesOf(journey).find((page) => page.stepIds.includes(stepId(journey, 'agency')))!;
+        const postcodePage = pagesOf(journey).find((page) => page.stepIds.includes(stepId(journey, 'postcode')))!;
+        expect(addBlock(journey, agencyPage.id, { kind: 'core', core: 'language' }, 'new:step-l').ok).toBe(false);
+        expect(addBlock(journey, postcodePage.id, { kind: 'core', core: 'language' }, 'new:step-l').ok).toBe(true);
+    });
 });

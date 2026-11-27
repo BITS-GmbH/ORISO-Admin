@@ -4985,7 +4985,7 @@
     "registration.page.remove": "Remove {{name}} (its blocks move to the page before)",
     "registration.add.label": "Add block",
     "registration.add.toPage": "Add block to {{name}}",
-    "registration.refusal.order": "Not like this: the postcode has to come before the counselling centre it finds.",
+    "registration.refusal.order": "Not like this: postcode and language have to come before the counselling centre they find.",
     "registration.preview.label": "Phone preview",
     "registration.preview.page": "Page {{number}} of {{total}}",
     "registration.preview.previous": "Previous page",
@@ -5028,5 +5028,7 @@
     "registration.language.label": "Language of the texts",
     "registration.language.complete": "complete",
     "registration.language.incomplete": "incomplete",
-    "registration.language.translate": "Translate missing languages"
+    "registration.language.translate": "Translate missing languages",
+    "journeys.core.language": "Language",
+    "journeys.coreHelp.language": "Asks for the language of the counselling. The list of centres then shows those with a matching counsellor."
 }
