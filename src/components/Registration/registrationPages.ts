@@ -9,6 +9,7 @@ import {
     type NewStep,
 } from '../Journeys/journey';
 import type { LangMap } from '../ConversationModules/conversationModule';
+import { conditionsValid, withoutStaleChoices, type PageCondition } from './pageConditions';
 
 /**
  * The check-in as pages of blocks. Pages are stored beside Frank's steps; the order of the
@@ -16,7 +17,7 @@ import type { LangMap } from '../ConversationModules/conversationModule';
  * Beratungsstelle) keep holding and the server checks them as before.
  */
 
-export type PageRefusal = 'order' | 'topicPage' | 'accountLast';
+export type PageRefusal = 'order' | 'topicPage' | 'accountLast' | 'condition';
 
 export type PageResult = { ok: true; journey: Journey } | { ok: false; reason: PageRefusal };
 
@@ -92,7 +93,10 @@ export const pagesOf = (journey: Journey): JourneyPage[] => {
         }),
     }));
     const loose = steps(journey).filter((step) => !seen.has(step.id));
-    return withTopicPageFirst(journey, withAccountPageLast(journey, [...stored, ...loose.map(stepPage)]));
+    return withoutStaleChoices(
+        journey,
+        withTopicPageFirst(journey, withAccountPageLast(journey, [...stored, ...loose.map(stepPage)])),
+    );
 };
 
 /** Whether the process asks something before the topic; it then has to run every topic. */
@@ -132,6 +136,7 @@ export const withPages = (journey: Journey, pages: JourneyPage[]): PageResult =>
         const elsewhere = pages.slice(0, -1).some((page) => page.stepIds.some((id) => accountIds.includes(id)));
         if (!onLast || elsewhere) return { ok: false, reason: 'accountLast' };
     }
+    if (!conditionsValid(journey, pages)) return { ok: false, reason: 'condition' };
     return { ok: true, journey: { ...journey, pages, phases: { ...journey.phases, departure: ordered } } };
 };
 
@@ -191,6 +196,17 @@ export const addPage = (journey: Journey, id: string, title: LangMap, afterPageI
         next.splice(at > 0 ? at : pages.length, 0, { id, title, stepIds: [] });
         return next;
     });
+
+/** Sets when a page shows; `undefined` shows it always. */
+export const setPageCondition = (journey: Journey, pageId: string, when: PageCondition | undefined): PageResult =>
+    update(journey, (pages) =>
+        pages.map((page) => {
+            if (page.id !== pageId) return page;
+            const always = { ...page };
+            delete always.when;
+            return when && when.rules.length > 0 ? { ...always, when } : always;
+        }),
+    );
 
 export const renamePage = (journey: Journey, pageId: string, title: LangMap): PageResult =>
     update(journey, (pages) => pages.map((page) => (page.id === pageId ? { ...page, title } : page)));

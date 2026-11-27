@@ -1,3 +1,4 @@
+import type { PageCondition } from '../Registration/pageConditions';
 import {
     CONVERSATION_TYPES,
     MODULE_LANGUAGES,
@@ -312,6 +313,8 @@ export interface JourneyPage {
     id: string;
     title: LangMap;
     stepIds: string[];
+    /** Shown only while this holds (ADR-039); without it always. */
+    when?: PageCondition;
 }
 
 export interface JourneyTopic {

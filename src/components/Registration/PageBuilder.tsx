@@ -22,8 +22,11 @@ import {
     type Journey,
     type JourneyPage,
     type JourneyStep,
+    type JourneyTopic,
     type NewStep,
 } from '../Journeys/journey';
+import { conditionSources } from './pageConditions';
+import { conditionText } from './conditionText';
 import { nextId } from '../Journeys/ids';
 import { stepTitle } from '../Journeys/stepText';
 import { addableSteps } from './registration';
@@ -78,6 +81,7 @@ const newStepKey = (draft: NewStep) => {
 
 interface PageBuilderProps {
     journey: Journey;
+    topics: JourneyTopic[];
     onChange: (journey: Journey) => void;
     onSelectPage: (index: number) => void;
     selectedPage: number;
@@ -87,6 +91,7 @@ interface PageBuilderProps {
 
 export const PageBuilder = ({
     journey,
+    topics,
     onChange,
     onSelectPage,
     selectedPage,
@@ -318,6 +323,20 @@ export const PageBuilder = ({
                             </span>
                         </div>
 
+                        {page.when && (
+                            <p
+                                className={styles.pageCondition}
+                                data-testid={`registration-page-condition-${pageIndex + 1}`}
+                            >
+                                {conditionText(
+                                    page.when,
+                                    conditionSources(journey, pages, page.id),
+                                    topics,
+                                    language,
+                                    t,
+                                )}
+                            </p>
+                        )}
                         <ol className={styles.steps}>
                             {blocks.length === 0 && (
                                 <li className={styles.emptyPage}>{t('registration.page.empty')}</li>

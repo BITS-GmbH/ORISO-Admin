@@ -27,6 +27,8 @@ import {
     setTopicProcess,
 } from './registration';
 import { PageBuilder } from './PageBuilder';
+import { PageFlow } from './PageFlow';
+import type { PageResult } from './registrationPages';
 import { asksTopicLater } from './registrationPages';
 import { completeLanguages, translateProcess } from './processTranslation';
 import { LanguageRadioGroup } from '../Journeys/LanguageTabs';
@@ -68,6 +70,8 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
     const [translating, setTranslating] = useState(false);
     const [translationError, setTranslationError] = useState<string>();
     const [editing, setEditing] = useState(false);
+    const [view, setView] = useState<'pages' | 'flow'>('pages');
+    const [flowRefusal, setFlowRefusal] = useState<string>();
     const [deleting, setDeleting] = useState(false);
     const [leaving, setLeaving] = useState(false);
     const process = findProcess(draft, stored.id) ?? stored;
@@ -91,6 +95,22 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
                 topics.filter((topic) => topic.active !== false).map((topic) => topic.id),
             ),
         );
+    const processTopicIds = new Set([
+        ...process.routes.registration,
+        ...process.routes.links.flatMap((link) => link.topicIds),
+    ]);
+    const conditionTopics = topics.filter((topic) =>
+        processTopicIds.size > 0 ? processTopicIds.has(topic.id) : topic.active !== false,
+    );
+    const applyFlow = (result: PageResult) => {
+        if (result.ok === false) {
+            setFlowRefusal(result.reason);
+            return false;
+        }
+        setFlowRefusal(undefined);
+        setProcess(result.journey);
+        return true;
+    };
     const back = () => (dirty ? setLeaving(true) : navigate(overviewPath));
 
     useEffect(() => {
@@ -234,14 +254,44 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
                                     </M3Button>
                                 </div>
                             )}
-                            <PageBuilder
-                                language={language}
-                                journey={process}
-                                onChange={setProcess}
-                                selectedPage={selectedPage}
-                                onSelectPage={setSelectedPage}
-                                onEditing={setEditing}
-                            />
+                            <div className={styles.viewSwitch}>
+                                {(['pages', 'flow'] as const).map((candidate) => (
+                                    <M3Button
+                                        key={candidate}
+                                        variant={view === candidate ? 'tonal' : 'text'}
+                                        onClick={() => setView(candidate)}
+                                    >
+                                        {t(`registration.view.${candidate}`)}
+                                    </M3Button>
+                                ))}
+                            </div>
+                            {view === 'pages' ? (
+                                <PageBuilder
+                                    language={language}
+                                    journey={process}
+                                    topics={conditionTopics}
+                                    onChange={setProcess}
+                                    selectedPage={selectedPage}
+                                    onSelectPage={setSelectedPage}
+                                    onEditing={setEditing}
+                                />
+                            ) : (
+                                <>
+                                    {flowRefusal && (
+                                        <div className={styles.warning} role="alert">
+                                            <p>{t(`registration.refusal.${flowRefusal}`)}</p>
+                                        </div>
+                                    )}
+                                    <PageFlow
+                                        journey={process}
+                                        topics={conditionTopics}
+                                        language={language}
+                                        selectedPage={selectedPage}
+                                        onSelectPage={setSelectedPage}
+                                        onChange={applyFlow}
+                                    />
+                                </>
+                            )}
                             <p className={styles.help}>{t('registration.questions.runtimeHint')}</p>
                         </section>
                         <PagePreview

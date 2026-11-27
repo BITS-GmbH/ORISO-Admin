@@ -489,3 +489,154 @@ $error: var(--m3-error, #ba1a1a);
     justify-content: space-between;
     gap: mui.$mui-unit * 1.5;
 }
+
+.pageFlow {
+    display: flex;
+    flex-direction: column;
+    gap: mui.$mui-unit;
+}
+
+.pageFlowList {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.pageFlowRow {
+    display: grid;
+    align-items: start;
+    column-gap: mui.$mui-unit * 3;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding-block: mui.$mui-unit;
+}
+
+.pageFlowSpine {
+    position: relative;
+    display: flex;
+    min-height: 100%;
+    flex-direction: column;
+
+    &::before {
+        position: absolute;
+        z-index: 0;
+        top: -(mui.$mui-unit);
+        bottom: -(mui.$mui-unit);
+        left: mui.$mui-unit * 3;
+        border-left: 2px solid $route;
+        content: '';
+    }
+
+    > * {
+        position: relative;
+        z-index: 1;
+    }
+}
+
+.pageFlowBranch .pageFlowSpine::before {
+    border-left-style: dashed;
+}
+
+.pageFlowSkip {
+    align-self: flex-start;
+    margin: mui.$mui-unit * 2 0 0 mui.$mui-unit * 5;
+    color: $muted;
+    font-size: 12px;
+}
+
+.pageFlowSide {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: mui.$mui-unit;
+}
+
+.pageFlowBranch .pageFlowSide {
+    padding-left: mui.$mui-unit * 2;
+    border-left: 2px dashed var(--m3-primary, #a5000a);
+}
+
+.pageFlowDiamond {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px mui.$mui-unit * 1.5;
+    border-radius: 999px;
+    background: var(--m3-secondary-container, #f6e7e5);
+    color: $text;
+    font-size: 13px;
+    gap: mui.$mui-unit * 0.75;
+
+    svg {
+        font-size: 18px;
+    }
+}
+
+.pageFlowNode {
+    width: 100%;
+}
+
+.pageFlowEdit {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--m3-primary, #a5000a);
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+
+    &:focus-visible {
+        outline: var(--admin-focus-ring-width, 2px) solid var(--admin-focus-ring-color, #a5000a);
+        outline-offset: 2px;
+    }
+}
+
+.conditionEditor {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    padding: mui.$mui-unit * 2;
+    border: 1px solid $outline;
+    border-radius: 16px;
+    gap: mui.$mui-unit * 1.5;
+}
+
+.conditionRule {
+    display: flex;
+    flex-direction: column;
+    gap: mui.$mui-unit;
+}
+
+.conditionRuleHead {
+    display: grid;
+    align-items: center;
+    gap: mui.$mui-unit;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.conditionJoin {
+    color: $muted;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+@media (max-width: 900px) {
+    .pageFlowRow {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: mui.$mui-unit;
+    }
+}
+
+.viewSwitch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: mui.$mui-unit;
+}
+
+.pageCondition {
+    margin: 0;
+    color: var(--m3-primary, #a5000a);
+    font-size: 13px;
+}
