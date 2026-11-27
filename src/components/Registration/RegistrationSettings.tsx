@@ -57,7 +57,7 @@ export const RegistrationSettings = ({ store }: { store?: JourneyStore }) => {
     const { journeys, base } = workspace;
     const fallback = defaultProcessOf(journeys);
     const links = linksOfMail(journeys);
-    const notOffered = topics.filter((topic) => !processOfTopic(journeys, topic.id));
+    const notOffered = topics.filter((topic) => topic.active !== false && !processOfTopic(journeys, topic.id));
     const apply = (next: Journey[]) => save(next, base);
 
     const addProcess = async () => {

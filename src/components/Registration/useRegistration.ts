@@ -22,7 +22,7 @@ export const useRegistration = (store: JourneyStore = httpJourneyStore) => {
         () =>
             topicQuery.data
                 ?.filter((topic): topic is typeof topic & { id: number } => typeof topic.id === 'number')
-                .map((topic) => ({ id: topic.id, name: topic.name })),
+                .map((topic) => ({ id: topic.id, name: topic.name, active: topic.status !== 'INACTIVE' })),
         [topicQuery.data],
     );
     const agencyQuery = useAgenciesData({ pageSize: 1000 });

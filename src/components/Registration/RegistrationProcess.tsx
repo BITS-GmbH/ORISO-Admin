@@ -88,7 +88,7 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
             runEveryTopic(
                 draft,
                 stored.id,
-                topics.map((topic) => topic.id),
+                topics.filter((topic) => topic.active !== false).map((topic) => topic.id),
             ),
         );
     const back = () => (dirty ? setLeaving(true) : navigate(overviewPath));
@@ -140,15 +140,22 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
                         </h3>
                         <InputChipPicker
                             ariaLabel={t('registration.process.topics')}
-                            options={topics.map((topic) => {
-                                const other = elsewhere(topic.id);
-                                return {
-                                    value: topic.id,
-                                    label: other
-                                        ? t('registration.process.topicElsewhere', { name: topic.name, process: other })
-                                        : topic.name,
-                                };
-                            })}
+                            options={topics
+                                .filter(
+                                    (topic) => topic.active !== false || process.routes.registration.includes(topic.id),
+                                )
+                                .map((topic) => {
+                                    const other = elsewhere(topic.id);
+                                    return {
+                                        value: topic.id,
+                                        label: other
+                                            ? t('registration.process.topicElsewhere', {
+                                                  name: topic.name,
+                                                  process: other,
+                                              })
+                                            : topic.name,
+                                    };
+                                })}
                             value={process.routes.registration}
                             onChange={(topicIds) => setDraft(withTopics(draft, stored.id, topicIds))}
                             addLabel={t('registration.process.addTopic')}

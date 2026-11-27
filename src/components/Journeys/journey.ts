@@ -317,6 +317,8 @@ export interface JourneyPage {
 export interface JourneyTopic {
     id: number;
     name: string;
+    /** False for a topic switched off: kept where it is, no longer offered. */
+    active?: boolean;
 }
 
 // ---- shipped texts ----------------------------------------------------------------------------
