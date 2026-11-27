@@ -5007,5 +5007,8 @@
     "registration.discard.title": "Änderungen verwerfen?",
     "registration.discard.text": "Sie haben an diesem Ablauf etwas geändert, das noch nicht gespeichert ist. Beim Verlassen geht das verloren.",
     "registration.discard.discard": "Verwerfen",
-    "registration.discard.keep": "Weiter bearbeiten"
+    "registration.discard.keep": "Weiter bearbeiten",
+    "registration.process.unsaved": "Nicht gespeicherte Änderungen",
+    "registration.process.saved": "Alles gespeichert",
+    "registration.page.preview": "{{name}} in der Vorschau zeigen"
 }

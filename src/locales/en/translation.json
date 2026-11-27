@@ -5007,5 +5007,8 @@
     "registration.discard.title": "Discard changes?",
     "registration.discard.text": "You changed this process and have not saved yet. Leaving loses the changes.",
     "registration.discard.discard": "Discard",
-    "registration.discard.keep": "Keep editing"
+    "registration.discard.keep": "Keep editing",
+    "registration.process.unsaved": "Unsaved changes",
+    "registration.process.saved": "Everything saved",
+    "registration.page.preview": "Show {{name}} in the preview"
 }

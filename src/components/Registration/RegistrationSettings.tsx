@@ -124,11 +124,13 @@ export const RegistrationSettings = ({ store }: { store?: JourneyStore }) => {
                                         <span className={styles.rowText}>
                                             <strong>
                                                 {processLabel(process, t)}
-                                                {process.id === fallback?.id && (
-                                                    <span className={styles.stepBadge}>
-                                                        {t('registration.processes.default')}
-                                                    </span>
-                                                )}
+                                                {process.id === fallback?.id &&
+                                                    processLabel(process, t) !==
+                                                        t('registration.processes.default') && (
+                                                        <span className={styles.stepBadge}>
+                                                            {t('registration.processes.default')}
+                                                        </span>
+                                                    )}
                                             </strong>
                                             <span className={styles.help}>
                                                 {t('registration.processes.summary', {

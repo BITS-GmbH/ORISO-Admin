@@ -9,6 +9,7 @@ import DragIndicator from '@mui/icons-material/DragIndicator';
 import EditOutlined from '@mui/icons-material/EditOutlined';
 import KeyboardArrowDown from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUp from '@mui/icons-material/KeyboardArrowUp';
+import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined';
 import { M3Button } from '../M3Button';
 import { M3Select } from '../M3Select';
 import { IconButton } from '../IconButton';
@@ -126,7 +127,6 @@ export const PageBuilder = ({ journey, onChange, onSelectPage, selectedPage, onE
                         aria-label={pageName}
                         data-testid={`registration-page-${pageIndex + 1}`}
                         onFocusCapture={() => onSelectPage(pageIndex)}
-                        onMouseEnter={() => onSelectPage(pageIndex)}
                         onDragOver={(event) => onDragOver(event, page.id, page.stepIds.length)}
                         onDrop={onDrop}
                     >
@@ -145,6 +145,12 @@ export const PageBuilder = ({ journey, onChange, onSelectPage, selectedPage, onE
                                 }
                             />
                             <span className={styles.rowActions}>
+                                <IconButton
+                                    icon={<VisibilityOutlined />}
+                                    size={32}
+                                    ariaLabel={t('registration.page.preview', { name: pageName })}
+                                    onClick={() => onSelectPage(pageIndex)}
+                                />
                                 <IconButton
                                     icon={<KeyboardArrowUp />}
                                     size={32}

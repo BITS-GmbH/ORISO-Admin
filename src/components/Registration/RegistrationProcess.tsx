@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ArrowBack from '@mui/icons-material/ArrowBack';
@@ -68,6 +68,13 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
     const moving = process.routes.registration.filter((id) => processOfTopic(journeys, id)?.id !== stored.id);
     const back = () => (dirty ? setLeaving(true) : navigate(overviewPath));
 
+    useEffect(() => {
+        if (!dirty) return undefined;
+        const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+        window.addEventListener('beforeunload', warn);
+        return () => window.removeEventListener('beforeunload', warn);
+    }, [dirty]);
+
     return (
         <div className={styles.processPage}>
             <div>
@@ -94,21 +101,6 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
                 variant="dialog"
                 autoHeight
                 dataTestId="registration-process"
-                footer={
-                    <div className={styles.footer}>
-                        <M3Button variant="text" disabled={!dirty} onClick={() => setDraft(journeys)}>
-                            {t('registration.action.discard')}
-                        </M3Button>
-                        <M3Button
-                            variant="filled"
-                            loading={saving}
-                            disabled={!dirty || editing || !process.name.trim()}
-                            onClick={() => onSave(draft, base)}
-                        >
-                            {t('registration.action.save')}
-                        </M3Button>
-                    </div>
-                }
             >
                 <div className={styles.cardBody}>
                     <FloatingLabelInput
@@ -193,6 +185,24 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
                     )}
                 </div>
             </Card>
+            <div className={styles.saveBar} data-testid="registration-save-bar">
+                <span className={styles.help}>
+                    {dirty ? t('registration.process.unsaved') : t('registration.process.saved')}
+                </span>
+                <div className={styles.footer}>
+                    <M3Button variant="text" disabled={!dirty} onClick={() => setDraft(journeys)}>
+                        {t('registration.action.discard')}
+                    </M3Button>
+                    <M3Button
+                        variant="filled"
+                        loading={saving}
+                        disabled={!dirty || editing || !process.name.trim()}
+                        onClick={() => onSave(draft, base)}
+                    >
+                        {t('registration.action.save')}
+                    </M3Button>
+                </div>
+            </div>
             {deleting && (
                 <Modal
                     titleKey="registration.process.deleteTitle"

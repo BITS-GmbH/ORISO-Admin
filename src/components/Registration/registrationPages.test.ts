@@ -10,6 +10,7 @@ import {
     pagesOf,
     removeBlock,
     removePage,
+    renamePage,
     stepsOfPage,
     type PageResult,
 } from './registrationPages';
@@ -86,5 +87,16 @@ describe('registration pages', () => {
                 .every((id) => copyStepIds.has(id)),
         ).toBe(true);
         expect(pagesOf(copy).at(-1)!.title.de).toBe('Zugang');
+    });
+
+    it('drops a page nobody named once its last block moves away, and keeps a named one', () => {
+        const journey = standard();
+        const consent = stepId(journey, 'consent');
+        const accountPage = pagesOf(journey).find((page) => page.stepIds.includes(stepId(journey, 'username')))!;
+        const count = pagesOf(journey).length;
+        expect(pagesOf(ok(moveBlock(journey, consent, accountPage.id, 1)))).toHaveLength(count - 1);
+        const consentPage = pagesOf(journey).find((page) => page.stepIds.includes(consent))!;
+        const named = ok(renamePage(journey, consentPage.id, { de: 'Einwilligung' }));
+        expect(pagesOf(ok(moveBlock(named, consent, accountPage.id, 1)))).toHaveLength(count);
     });
 });

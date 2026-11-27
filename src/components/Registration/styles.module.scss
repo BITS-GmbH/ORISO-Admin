@@ -405,3 +405,18 @@ $error: var(--m3-error, #ba1a1a);
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+.saveBar {
+    position: sticky;
+    z-index: 2;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: mui.$mui-unit * 1.5 mui.$mui-unit * 2;
+    border: 1px solid $outline;
+    border-radius: 16px;
+    background: var(--m3-surface-container, #f3f3f3);
+    gap: mui.$mui-unit;
+}

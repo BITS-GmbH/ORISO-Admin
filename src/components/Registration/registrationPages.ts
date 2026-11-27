@@ -64,18 +64,27 @@ export const withPages = (journey: Journey, pages: JourneyPage[]): PageResult =>
 const update = (journey: Journey, change: (pages: JourneyPage[]) => JourneyPage[]) =>
     withPages(journey, change(pagesOf(journey)));
 
+const hasTitle = (page: JourneyPage) => Object.values(page.title).some((value) => value?.trim());
+
+/** A page the admin never named goes once its last block moves away; a named one stays. */
+const withoutEmptied = (before: JourneyPage[], after: JourneyPage[]) => {
+    const wasFilled = new Set(before.filter((page) => page.stepIds.length > 0).map((page) => page.id));
+    return after.filter((page) => page.stepIds.length > 0 || hasTitle(page) || !wasFilled.has(page.id));
+};
+
 /** Puts a block at `index` of a page, taken out of wherever it was. Only the topic choice stays put. */
 export const moveBlock = (journey: Journey, stepId: string, toPageId: string, index: number): PageResult => {
     const step = steps(journey).find((candidate) => candidate.id === stepId);
     if (!step || step.core === 'topic') return { ok: false, reason: 'topicFirst' };
     return update(journey, (pages) => {
         const without = pages.map((page) => ({ ...page, stepIds: page.stepIds.filter((id) => id !== stepId) }));
-        return without.map((page) => {
+        const moved = without.map((page) => {
             if (page.id !== toPageId) return page;
             const stepIds = [...page.stepIds];
             stepIds.splice(Math.max(0, Math.min(index, stepIds.length)), 0, stepId);
             return { ...page, stepIds };
         });
+        return withoutEmptied(pages, moved);
     });
 };
 
@@ -147,11 +156,12 @@ export const addBlock = (journey: Journey, pageId: string, draft: NewStep, id: s
 export const removeBlock = (journey: Journey, stepId: string): PageResult => {
     const step = steps(journey).find((candidate) => candidate.id === stepId);
     if (!step || !canRemoveStep(step)) return { ok: false, reason: 'order' };
-    const pages = pagesOf(journey).map((page) => ({
+    const before = pagesOf(journey);
+    const pages = before.map((page) => ({
         ...page,
         stepIds: page.stepIds.filter((id) => id !== stepId),
     }));
-    return withPages(removeStep(journey, 'departure', stepId), pages);
+    return withPages(removeStep(journey, 'departure', stepId), withoutEmptied(before, pages));
 };
 
 /** Pages of a copied journey point at the copy's step ids (see `duplicateJourney`). */
