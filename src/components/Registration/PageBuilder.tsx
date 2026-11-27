@@ -1,0 +1,295 @@
+import { useMemo, useState, type DragEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import classNames from 'classnames';
+import Add from '@mui/icons-material/Add';
+import ArrowDownward from '@mui/icons-material/ArrowDownward';
+import ArrowUpward from '@mui/icons-material/ArrowUpward';
+import DeleteOutline from '@mui/icons-material/DeleteOutlineOutlined';
+import DragIndicator from '@mui/icons-material/DragIndicator';
+import EditOutlined from '@mui/icons-material/EditOutlined';
+import KeyboardArrowDown from '@mui/icons-material/KeyboardArrowDown';
+import KeyboardArrowUp from '@mui/icons-material/KeyboardArrowUp';
+import { M3Button } from '../M3Button';
+import { M3Select } from '../M3Select';
+import { IconButton } from '../IconButton';
+import { FloatingLabelInput } from '../FloatingLabelInput';
+import { canRemoveStep, updateStep, type Journey, type NewStep } from '../Journeys/journey';
+import { nextId } from '../Journeys/ids';
+import { stepTitle } from '../Journeys/stepText';
+import { addableSteps } from './registration';
+import {
+    addBlock,
+    addPage,
+    canNudge,
+    moveBlock,
+    movePage,
+    nudgeBlock,
+    pagesOf,
+    removeBlock,
+    removePage,
+    renamePage,
+    stepsOfPage,
+    type PageRefusal,
+    type PageResult,
+} from './registrationPages';
+import { StepEditor } from './StepEditor';
+import { StepStatus } from './StepStatus';
+import styles from './styles.module.scss';
+
+const LANGUAGE = 'de';
+const popupContainer = (node: HTMLElement) => node.parentElement ?? document.body;
+
+const newStepLabelKey = (draft: NewStep) => {
+    if (draft.kind === 'core') return `journeys.core.${draft.core}`;
+    if (draft.kind === 'addon') return `journeys.addon.${draft.addon}`;
+    return 'registration.add.question';
+};
+
+const newStepKey = (draft: NewStep) => {
+    if (draft.kind === 'core') return `core:${draft.core}`;
+    if (draft.kind === 'addon') return `addon:${draft.addon}`;
+    return draft.kind;
+};
+
+interface PageBuilderProps {
+    journey: Journey;
+    onChange: (journey: Journey) => void;
+    onSelectPage: (index: number) => void;
+    selectedPage: number;
+    onEditing: (editing: boolean) => void;
+}
+
+export const PageBuilder = ({ journey, onChange, onSelectPage, selectedPage, onEditing }: PageBuilderProps) => {
+    const { t } = useTranslation();
+    const [editing, setEditingState] = useState<string>();
+    const [refusal, setRefusal] = useState<PageRefusal>();
+    const [dragged, setDragged] = useState<string>();
+    const [dropAt, setDropAt] = useState<{ pageId: string; index: number }>();
+    const pages = pagesOf(journey);
+    const addOptions = useMemo(
+        () =>
+            addableSteps(journey).map((choice) => ({
+                value: newStepKey(choice),
+                label: t(newStepLabelKey(choice)),
+                choice,
+            })),
+        [journey, t],
+    );
+
+    const setEditing = (id?: string) => {
+        setEditingState(id);
+        onEditing(id !== undefined);
+    };
+    const apply = (result: PageResult) => {
+        if (result.ok === false) {
+            setRefusal(result.reason);
+            return false;
+        }
+        setRefusal(undefined);
+        onChange(result.journey);
+        return true;
+    };
+
+    const onDragOver = (event: DragEvent, pageId: string, index: number) => {
+        if (!dragged) return;
+        event.preventDefault();
+        setDropAt({ pageId, index });
+    };
+    const onDrop = (event: DragEvent) => {
+        event.preventDefault();
+        if (dragged && dropAt) {
+            const page = pages.find((candidate) => candidate.id === dropAt.pageId);
+            const from = page?.stepIds.indexOf(dragged) ?? -1;
+            const index = from >= 0 && from < dropAt.index ? dropAt.index - 1 : dropAt.index;
+            apply(moveBlock(journey, dragged, dropAt.pageId, index));
+        }
+        setDragged(undefined);
+        setDropAt(undefined);
+    };
+
+    return (
+        <div className={styles.builder}>
+            {refusal && (
+                <div className={styles.warning} role="alert">
+                    <p>{t(`registration.refusal.${refusal}`)}</p>
+                </div>
+            )}
+            {pages.map((page, pageIndex) => {
+                const blocks = stepsOfPage(journey, page);
+                const pageName = page.title[LANGUAGE] || t('registration.page.number', { number: pageIndex + 1 });
+                return (
+                    <section
+                        key={page.id}
+                        className={classNames(styles.builderPage, {
+                            [styles.builderPageSelected]: pageIndex === selectedPage,
+                        })}
+                        aria-label={pageName}
+                        data-testid={`registration-page-${pageIndex + 1}`}
+                        onFocusCapture={() => onSelectPage(pageIndex)}
+                        onMouseEnter={() => onSelectPage(pageIndex)}
+                        onDragOver={(event) => onDragOver(event, page.id, page.stepIds.length)}
+                        onDrop={onDrop}
+                    >
+                        <div className={styles.pageHeader}>
+                            <span className={styles.pageNumber}>
+                                {t('registration.page.number', { number: pageIndex + 1 })}
+                            </span>
+                            <FloatingLabelInput
+                                label={t('registration.page.title')}
+                                placeholder={blocks[0] ? stepTitle(blocks[0], LANGUAGE, t) : undefined}
+                                value={page.title[LANGUAGE] ?? ''}
+                                onChange={(event) =>
+                                    apply(
+                                        renamePage(journey, page.id, { ...page.title, [LANGUAGE]: event.target.value }),
+                                    )
+                                }
+                            />
+                            <span className={styles.rowActions}>
+                                <IconButton
+                                    icon={<KeyboardArrowUp />}
+                                    size={32}
+                                    ariaLabel={t('registration.page.moveUp', { name: pageName })}
+                                    disabled={pageIndex === 0}
+                                    onClick={() => apply(movePage(journey, page.id, -1))}
+                                />
+                                <IconButton
+                                    icon={<KeyboardArrowDown />}
+                                    size={32}
+                                    ariaLabel={t('registration.page.moveDown', { name: pageName })}
+                                    disabled={pageIndex === pages.length - 1}
+                                    onClick={() => apply(movePage(journey, page.id, 1))}
+                                />
+                                <IconButton
+                                    icon={<DeleteOutline />}
+                                    size={32}
+                                    ariaLabel={t('registration.page.remove', { name: pageName })}
+                                    disabled={pages.length === 1}
+                                    onClick={() => apply(removePage(journey, page.id))}
+                                />
+                            </span>
+                        </div>
+
+                        <ol className={styles.steps}>
+                            {blocks.length === 0 && (
+                                <li className={styles.emptyPage}>{t('registration.page.empty')}</li>
+                            )}
+                            {blocks.map((step, index) => {
+                                const name = stepTitle(step, LANGUAGE, t);
+                                const open = editing === step.id;
+                                const movable = step.core !== 'topic';
+                                return (
+                                    <li
+                                        key={step.id}
+                                        className={classNames(styles.stepItem, {
+                                            [styles.dropBefore]: dropAt?.pageId === page.id && dropAt.index === index,
+                                        })}
+                                        data-testid={`registration-block-${step.id}`}
+                                        draggable={movable && !open}
+                                        onDragStart={(event) => {
+                                            event.dataTransfer.setData('text/plain', step.id);
+                                            setDragged(step.id);
+                                        }}
+                                        onDragEnd={() => {
+                                            setDragged(undefined);
+                                            setDropAt(undefined);
+                                        }}
+                                        onDragOver={(event) => {
+                                            event.stopPropagation();
+                                            onDragOver(event, page.id, index);
+                                        }}
+                                    >
+                                        <div
+                                            className={classNames(styles.step, {
+                                                [styles.stepDragging]: dragged === step.id,
+                                            })}
+                                        >
+                                            <span className={styles.dragHandle} aria-hidden>
+                                                {movable && <DragIndicator />}
+                                            </span>
+                                            <span className={styles.stepText}>
+                                                <strong>{name}</strong>
+                                                <span className={styles.help}>{step.description[LANGUAGE]}</span>
+                                            </span>
+                                            <StepStatus step={step} />
+                                            <span className={styles.rowActions}>
+                                                <IconButton
+                                                    icon={<ArrowUpward />}
+                                                    size={32}
+                                                    ariaLabel={t('registration.step.moveUp', { name })}
+                                                    disabled={!canNudge(journey, step.id, -1)}
+                                                    onClick={() => apply(nudgeBlock(journey, step.id, -1))}
+                                                />
+                                                <IconButton
+                                                    icon={<ArrowDownward />}
+                                                    size={32}
+                                                    ariaLabel={t('registration.step.moveDown', { name })}
+                                                    disabled={!canNudge(journey, step.id, 1)}
+                                                    onClick={() => apply(nudgeBlock(journey, step.id, 1))}
+                                                />
+                                                <IconButton
+                                                    icon={<EditOutlined />}
+                                                    size={32}
+                                                    ariaLabel={t('registration.step.edit', { name })}
+                                                    onClick={() => setEditing(open ? undefined : step.id)}
+                                                />
+                                                <IconButton
+                                                    icon={<DeleteOutline />}
+                                                    size={32}
+                                                    ariaLabel={t('registration.step.remove', { name })}
+                                                    disabled={!canRemoveStep(step)}
+                                                    onClick={() => apply(removeBlock(journey, step.id))}
+                                                />
+                                            </span>
+                                        </div>
+                                        {open && (
+                                            <StepEditor
+                                                step={step}
+                                                onApply={({ id, ...patch }) => {
+                                                    onChange(updateStep(journey, 'departure', id, patch));
+                                                    setEditing(undefined);
+                                                }}
+                                                onCancel={() => setEditing(undefined)}
+                                            />
+                                        )}
+                                    </li>
+                                );
+                            })}
+                        </ol>
+
+                        {addOptions.length > 0 && (
+                            <M3Select<string>
+                                aria-label={t('registration.add.toPage', { name: pageName })}
+                                placeholder={t('registration.add.label')}
+                                value={null as unknown as string}
+                                options={addOptions.map(({ value, label }) => ({ value, label }))}
+                                onChange={(value: string) => {
+                                    const picked = addOptions.find((option) => option.value === value);
+                                    if (!picked) return;
+                                    const id = nextId('step');
+                                    if (
+                                        apply(addBlock(journey, page.id, picked.choice, id)) &&
+                                        picked.choice.kind === 'question'
+                                    ) {
+                                        setEditing(id);
+                                    }
+                                }}
+                                getPopupContainer={popupContainer}
+                            />
+                        )}
+                    </section>
+                );
+            })}
+            <div>
+                <M3Button
+                    variant="tonal"
+                    icon={<Add />}
+                    onClick={() => {
+                        if (apply(addPage(journey, nextId('page'), {}))) onSelectPage(pages.length);
+                    }}
+                >
+                    {t('registration.page.add')}
+                </M3Button>
+            </div>
+        </div>
+    );
+};

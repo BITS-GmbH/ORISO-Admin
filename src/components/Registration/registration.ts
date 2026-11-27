@@ -15,6 +15,7 @@ import {
     type JourneyTopic,
     type NewStep,
 } from '../Journeys/journey';
+import { pagesForCopy } from './registrationPages';
 
 /**
  * The registration view over Frank's journeys (ADR-036 part E). A process ("Ablauf") is the
@@ -86,8 +87,9 @@ export const saveLink = (journeys: Journey[], link: JourneyLink, processId: stri
 };
 
 export const createProcess = (journeys: Journey[], sourceId: string, id: string, name: string): Journey[] => {
-    const copy = duplicateJourney(journeys, sourceId, id, name);
-    return copy ? [...journeys, copy] : journeys;
+    const source = findProcess(journeys, sourceId);
+    const copy = source && duplicateJourney(journeys, sourceId, id, name);
+    return copy ? [...journeys, { ...copy, pages: pagesForCopy(source, id) }] : journeys;
 };
 
 export const deleteProcess = (journeys: Journey[], id: string): Journey[] => {

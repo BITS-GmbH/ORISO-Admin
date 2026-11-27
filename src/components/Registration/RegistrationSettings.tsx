@@ -6,13 +6,10 @@ import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
 import ChevronRight from '@mui/icons-material/ChevronRight';
 import DeleteOutline from '@mui/icons-material/DeleteOutlineOutlined';
 import EditOutlined from '@mui/icons-material/EditOutlined';
-import HowToRegOutlined from '@mui/icons-material/HowToRegOutlined';
 import LinkOutlined from '@mui/icons-material/LinkOutlined';
 import Spinner from '../Spinner/Spinner';
 import { Card } from '../Card';
 import { M3Button } from '../M3Button';
-import { M3Select } from '../M3Select';
-import { M3Switch } from '../M3Switch';
 import { IconButton } from '../IconButton';
 import { Modal } from '../Modal';
 import routePathNames from '../../appConfig';
@@ -29,15 +26,12 @@ import {
     registrationSteps,
     removeLink,
     saveLink,
-    setTopicOffered,
-    setTopicProcess,
     topicNames,
 } from './registration';
 import { LinkDialog } from './LinkDialog';
 import { processLabel, useRegistration } from './useRegistration';
 import styles from './styles.module.scss';
 
-const popupContainer = (node: HTMLElement) => node.parentElement ?? document.body;
 const processPath = (id: string) => `${routePathNames.themeSettings}/registration/${encodeURIComponent(id)}`;
 
 interface OpenLink {
@@ -66,7 +60,7 @@ export const RegistrationSettings = ({ store }: { store?: JourneyStore }) => {
     const processes = processesOf(journeys);
     const fallback = defaultProcessOf(journeys);
     const links = linksOfMail(journeys);
-    const processOptions = processes.map((process) => ({ value: process.id, label: processLabel(process, t) }));
+    const notOffered = topics.filter((topic) => !processOfTopic(journeys, topic.id));
     const apply = (next: Journey[]) => save(next, base);
 
     const addProcess = async () => {
@@ -108,6 +102,13 @@ export const RegistrationSettings = ({ store }: { store?: JourneyStore }) => {
             >
                 <div className={styles.cardBody}>
                     <p className={styles.help}>{t('registration.processes.intro')}</p>
+                    {notOffered.length > 0 && (
+                        <p className={styles.help} data-testid="registration-not-offered">
+                            {t('registration.processes.notOffered', {
+                                names: notOffered.map((topic) => topic.name).join(', '),
+                            })}
+                        </p>
+                    )}
                     <ul className={styles.rows}>
                         {processes.map((process) => {
                             const topicCount = process.routes.registration.length;
@@ -139,54 +140,6 @@ export const RegistrationSettings = ({ store }: { store?: JourneyStore }) => {
                                         </span>
                                         <ChevronRight aria-hidden />
                                     </button>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                </div>
-            </Card>
-
-            <Card
-                headerIcon={<HowToRegOutlined />}
-                titleKey="registration.topics.title"
-                variant="dialog"
-                autoHeight
-                dataTestId="registration-topics"
-            >
-                <div className={styles.cardBody}>
-                    <p className={styles.help}>{t('registration.topics.intro')}</p>
-                    <ul className={styles.rows}>
-                        {topics.map((topic) => {
-                            const process = processOfTopic(journeys, topic.id);
-                            return (
-                                <li
-                                    key={topic.id}
-                                    className={styles.row}
-                                    data-testid={`registration-topic-${topic.id}`}
-                                >
-                                    <span className={styles.rowText}>
-                                        <strong>{topic.name}</strong>
-                                        {!process && (
-                                            <span className={styles.help}>{t('registration.topics.notOffered')}</span>
-                                        )}
-                                    </span>
-                                    {process && processes.length > 1 && (
-                                        <M3Select<string>
-                                            className={styles.processSelect}
-                                            aria-label={t('registration.topics.process', { name: topic.name })}
-                                            value={process.id}
-                                            disabled={workspace.saving}
-                                            options={processOptions}
-                                            onChange={(id: string) => apply(setTopicProcess(journeys, topic.id, id))}
-                                            getPopupContainer={popupContainer}
-                                        />
-                                    )}
-                                    <M3Switch
-                                        label={t('registration.topics.offered', { name: topic.name })}
-                                        checked={Boolean(process)}
-                                        disabled={workspace.saving}
-                                        onChange={(on) => apply(setTopicOffered(journeys, topic.id, on))}
-                                    />
                                 </li>
                             );
                         })}

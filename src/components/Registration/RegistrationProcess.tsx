@@ -1,63 +1,41 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ArrowBack from '@mui/icons-material/ArrowBack';
-import ArrowDownward from '@mui/icons-material/ArrowDownward';
-import ArrowUpward from '@mui/icons-material/ArrowUpward';
 import DeleteOutline from '@mui/icons-material/DeleteOutlineOutlined';
-import EditOutlined from '@mui/icons-material/EditOutlined';
 import Spinner from '../Spinner/Spinner';
 import { Card } from '../Card';
 import { M3Button } from '../M3Button';
-import { M3Select } from '../M3Select';
-import { IconButton } from '../IconButton';
 import { Modal } from '../Modal';
 import { FloatingLabelInput } from '../FloatingLabelInput';
+import { InputChipPicker } from '../InputChipPicker';
 import routePathNames from '../../appConfig';
-import {
-    addStep,
-    canMoveBy,
-    canRemoveStep,
-    moveStep,
-    removeStep,
-    updateStep,
-    type Journey,
-    type JourneyTopic,
-    type NewStep,
-} from '../Journeys/journey';
-import { nextId } from '../Journeys/ids';
-import { stepTitle } from '../Journeys/stepText';
+import type { Journey, JourneyTopic } from '../Journeys/journey';
 import type { JourneyStore } from '../Journeys/journeyStore';
 import type { JourneyBase } from '../Journeys/useJourneyWorkspace';
 import {
-    addableSteps,
     canDeleteProcess,
     defaultProcessOf,
     deleteProcess,
     findProcess,
-    registrationSteps,
+    processOfTopic,
     replaceJourney,
-    topicNames,
+    setTopicOffered,
+    setTopicProcess,
 } from './registration';
-import { StepStatus } from './StepStatus';
-import { StepEditor } from './StepEditor';
+import { PageBuilder } from './PageBuilder';
+import { PagePreview } from './PagePreview';
 import { processLabel, useRegistration } from './useRegistration';
 import styles from './styles.module.scss';
 
-const LANGUAGE = 'de';
-const popupContainer = (node: HTMLElement) => node.parentElement ?? document.body;
 const overviewPath = `${routePathNames.themeSettings}/registration`;
 
-const newStepLabelKey = (draft: NewStep) => {
-    if (draft.kind === 'core') return `journeys.core.${draft.core}`;
-    if (draft.kind === 'addon') return `journeys.addon.${draft.addon}`;
-    return 'registration.add.question';
-};
-
-const newStepKey = (draft: NewStep) => {
-    if (draft.kind === 'core') return `core:${draft.core}`;
-    if (draft.kind === 'addon') return `addon:${draft.addon}`;
-    return draft.kind;
+/** The topics of /registrierung that run `processId`, as the editor sets them. */
+const withTopics = (journeys: Journey[], processId: string, topicIds: number[]): Journey[] => {
+    const current = findProcess(journeys, processId)?.routes.registration ?? [];
+    const removed = current.filter((id) => !topicIds.includes(id));
+    const kept = removed.reduce((next, id) => setTopicOffered(next, id, false), journeys);
+    return topicIds.reduce((next, id) => setTopicProcess(next, id, processId), kept);
 };
 
 interface EditorProps {
@@ -74,29 +52,24 @@ interface EditorProps {
 const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave, onReload }: EditorProps) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const [draft, setDraft] = useState<Journey>(stored);
-    const [editing, setEditing] = useState<string>();
+    const [draft, setDraft] = useState<Journey[]>(journeys);
+    const [selectedPage, setSelectedPage] = useState(0);
+    const [editing, setEditing] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [leaving, setLeaving] = useState(false);
-    const dirty = JSON.stringify(draft) !== JSON.stringify(stored);
-    const steps = registrationSteps(draft);
+    const process = findProcess(draft, stored.id) ?? stored;
+    const dirty = JSON.stringify(draft) !== JSON.stringify(journeys);
     const isDefault = defaultProcessOf(journeys)?.id === stored.id;
-
-    const addOptions = useMemo(
-        () =>
-            addableSteps(draft).map((choice) => ({
-                value: newStepKey(choice),
-                label: t(newStepLabelKey(choice)),
-                choice,
-            })),
-        [draft, t],
-    );
-    const usedByTopics = topicNames(topics, stored.routes.registration);
-    const usedByLinks = stored.routes.links.map((link) => link.name || t('registration.link.unnamed'));
+    const setProcess = (next: Journey) => setDraft(replaceJourney(draft, next));
+    const elsewhere = (topicId: number) => {
+        const other = processOfTopic(draft, topicId);
+        return other && other.id !== stored.id ? processLabel(other, t) : undefined;
+    };
+    const moving = process.routes.registration.filter((id) => processOfTopic(journeys, id)?.id !== stored.id);
     const back = () => (dirty ? setLeaving(true) : navigate(overviewPath));
 
     return (
-        <div className={styles.page}>
+        <div className={styles.processPage}>
             <div>
                 <M3Button variant="text" icon={<ArrowBack />} onClick={back}>
                     {t('registration.process.back')}
@@ -117,20 +90,20 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
             )}
             <Card
                 titleKey="registration.process.title"
-                title={processLabel(draft, t)}
+                title={processLabel(process, t)}
                 variant="dialog"
                 autoHeight
                 dataTestId="registration-process"
                 footer={
                     <div className={styles.footer}>
-                        <M3Button variant="text" disabled={!dirty} onClick={() => setDraft(stored)}>
+                        <M3Button variant="text" disabled={!dirty} onClick={() => setDraft(journeys)}>
                             {t('registration.action.discard')}
                         </M3Button>
                         <M3Button
                             variant="filled"
                             loading={saving}
-                            disabled={!dirty || editing !== undefined || !draft.name.trim()}
-                            onClick={() => onSave(replaceJourney(journeys, draft), base)}
+                            disabled={!dirty || editing || !process.name.trim()}
+                            onClick={() => onSave(draft, base)}
                         >
                             {t('registration.action.save')}
                         </M3Button>
@@ -141,113 +114,67 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
                     <FloatingLabelInput
                         label={t('registration.process.name')}
                         supportingText={t('registration.process.nameHelp')}
-                        value={draft.name}
-                        onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+                        value={process.name}
+                        onChange={(event) => setProcess({ ...process, name: event.target.value })}
                     />
-                    <section className={styles.usedBy} aria-labelledby="registration-used-by">
-                        <h3 className={styles.blockTitle} id="registration-used-by">
-                            {t('registration.process.usedBy')}
+                    <section className={styles.usedBy} aria-labelledby="registration-topics-heading">
+                        <h3 className={styles.blockTitle} id="registration-topics-heading">
+                            {t('registration.process.topics')}
                         </h3>
+                        <InputChipPicker
+                            ariaLabel={t('registration.process.topics')}
+                            options={topics.map((topic) => {
+                                const other = elsewhere(topic.id);
+                                return {
+                                    value: topic.id,
+                                    label: other
+                                        ? t('registration.process.topicElsewhere', { name: topic.name, process: other })
+                                        : topic.name,
+                                };
+                            })}
+                            value={process.routes.registration}
+                            onChange={(topicIds) => setDraft(withTopics(draft, stored.id, topicIds))}
+                            addLabel={t('registration.process.addTopic')}
+                            removeLabel={(label) => t('registration.process.removeTopic', { name: label })}
+                        />
                         <p className={styles.help}>
-                            {usedByTopics.length > 0
-                                ? t('registration.process.usedByTopics', { names: usedByTopics.join(', ') })
-                                : t('registration.process.noTopics')}
+                            {moving.length > 0
+                                ? t('registration.process.topicsMoving', { count: moving.length })
+                                : t('registration.process.topicsHelp')}
                         </p>
-                        {usedByLinks.length > 0 && (
+                        {process.routes.links.length > 0 && (
                             <p className={styles.help}>
-                                {t('registration.process.usedByLinks', { names: usedByLinks.join(', ') })}
+                                {t('registration.process.usedByLinks', {
+                                    names: process.routes.links
+                                        .map((link) => link.name || t('registration.link.unnamed'))
+                                        .join(', '),
+                                })}
                             </p>
                         )}
-                        <p className={styles.help}>{t('registration.process.assignHint')}</p>
                     </section>
 
-                    <section className={styles.cardBody} aria-labelledby="registration-steps-heading">
-                        <h3 className={styles.blockTitle} id="registration-steps-heading">
-                            {t('registration.questions.heading')}
-                        </h3>
-                        <ol className={styles.steps} data-testid="registration-steps">
-                            {steps.map((step, index) => {
-                                const name = stepTitle(step, LANGUAGE, t);
-                                const open = editing === step.id;
-                                return (
-                                    <li
-                                        key={step.id}
-                                        className={styles.stepItem}
-                                        data-testid={`registration-step-${step.id}`}
-                                    >
-                                        <div className={styles.step}>
-                                            <span className={styles.stepNumber}>{index + 1}</span>
-                                            <span className={styles.stepText}>
-                                                <strong>{name}</strong>
-                                                <span className={styles.help}>{step.description[LANGUAGE]}</span>
-                                            </span>
-                                            <StepStatus step={step} />
-                                            <span className={styles.rowActions}>
-                                                <IconButton
-                                                    icon={<ArrowUpward />}
-                                                    size={32}
-                                                    ariaLabel={t('registration.step.moveUp', { name })}
-                                                    disabled={!canMoveBy(draft, 'departure', step.id, -1)}
-                                                    onClick={() =>
-                                                        setDraft(moveStep(draft, 'departure', step.id, index - 1))
-                                                    }
-                                                />
-                                                <IconButton
-                                                    icon={<ArrowDownward />}
-                                                    size={32}
-                                                    ariaLabel={t('registration.step.moveDown', { name })}
-                                                    disabled={!canMoveBy(draft, 'departure', step.id, 1)}
-                                                    onClick={() =>
-                                                        setDraft(moveStep(draft, 'departure', step.id, index + 1))
-                                                    }
-                                                />
-                                                <IconButton
-                                                    icon={<EditOutlined />}
-                                                    size={32}
-                                                    ariaLabel={t('registration.step.edit', { name })}
-                                                    onClick={() => setEditing(open ? undefined : step.id)}
-                                                />
-                                                <IconButton
-                                                    icon={<DeleteOutline />}
-                                                    size={32}
-                                                    ariaLabel={t('registration.step.remove', { name })}
-                                                    disabled={!canRemoveStep(step)}
-                                                    onClick={() => setDraft(removeStep(draft, 'departure', step.id))}
-                                                />
-                                            </span>
-                                        </div>
-                                        {open && (
-                                            <StepEditor
-                                                step={step}
-                                                onApply={({ id, ...patch }) => {
-                                                    setDraft(updateStep(draft, 'departure', id, patch));
-                                                    setEditing(undefined);
-                                                }}
-                                                onCancel={() => setEditing(undefined)}
-                                            />
-                                        )}
-                                    </li>
-                                );
-                            })}
-                        </ol>
-                        {addOptions.length > 0 && (
-                            <M3Select<string>
-                                aria-label={t('registration.add.label')}
-                                placeholder={t('registration.add.label')}
-                                value={null as unknown as string}
-                                options={addOptions.map(({ value, label }) => ({ value, label }))}
-                                onChange={(value: string) => {
-                                    const picked = addOptions.find((option) => option.value === value);
-                                    if (!picked) return;
-                                    const id = nextId('step');
-                                    setDraft(addStep(draft, 'departure', picked.choice, id));
-                                    if (picked.choice.kind === 'question') setEditing(id);
-                                }}
-                                getPopupContainer={popupContainer}
+                    <div className={styles.builderLayout}>
+                        <section className={styles.cardBody} aria-labelledby="registration-pages-heading">
+                            <h3 className={styles.blockTitle} id="registration-pages-heading">
+                                {t('registration.page.heading')}
+                            </h3>
+                            <p className={styles.help}>{t('registration.page.intro')}</p>
+                            <PageBuilder
+                                journey={process}
+                                onChange={setProcess}
+                                selectedPage={selectedPage}
+                                onSelectPage={setSelectedPage}
+                                onEditing={setEditing}
                             />
-                        )}
-                        <p className={styles.help}>{t('registration.questions.runtimeHint')}</p>
-                    </section>
+                            <p className={styles.help}>{t('registration.questions.runtimeHint')}</p>
+                        </section>
+                        <PagePreview
+                            journey={process}
+                            topics={topics.filter((topic) => process.routes.registration.includes(topic.id))}
+                            pageIndex={selectedPage}
+                            onPageIndex={setSelectedPage}
+                        />
+                    </div>
 
                     {!isDefault && (
                         <section className={styles.danger}>
@@ -319,10 +246,10 @@ export const RegistrationProcess = ({ processId, store }: RegistrationProcessPro
             </p>
         );
     }
-    const version = workspace.base.stored.find((entry) => entry.journey.id === processId)?.version ?? 0;
+    const versions = workspace.base.stored.map((entry) => entry.version).join('.');
     return (
         <ProcessEditor
-            key={`${processId}:${version}`}
+            key={`${processId}:${versions}`}
             stored={stored}
             journeys={workspace.journeys}
             base={workspace.base}

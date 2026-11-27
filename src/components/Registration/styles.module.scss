@@ -216,3 +216,192 @@ $error: var(--m3-error, #ba1a1a);
         width: 100%;
     }
 }
+
+.processPage {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: mui.$mui-unit * 2;
+}
+
+.builderLayout {
+    display: grid;
+    align-items: start;
+    gap: mui.$mui-unit * 3;
+    grid-template-columns: minmax(0, 1fr) 320px;
+}
+
+.builder {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: mui.$mui-unit * 2;
+}
+
+.builderPage {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding: mui.$mui-unit * 2;
+    border: 1px dashed $route;
+    border-radius: 16px;
+    gap: mui.$mui-unit * 1.5;
+}
+
+.builderPageSelected {
+    border-style: solid;
+    border-color: var(--m3-primary, #a5000a);
+}
+
+.pageHeader {
+    display: grid;
+    align-items: center;
+    gap: mui.$mui-unit * 1.5;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.pageNumber {
+    color: $muted;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.emptyPage {
+    padding: mui.$mui-unit * 2;
+    border: 1px dashed $outline;
+    border-radius: 12px;
+    color: $muted;
+    font-size: 14px;
+    text-align: center;
+}
+
+.dragHandle {
+    display: inline-flex;
+    width: 24px;
+    flex: 0 0 auto;
+    color: $muted;
+    cursor: grab;
+}
+
+.stepDragging {
+    opacity: 0.4;
+}
+
+.dropBefore {
+    box-shadow: 0 -3px 0 var(--m3-primary, #a5000a);
+}
+
+.preview {
+    position: sticky;
+    top: mui.$mui-unit * 2;
+    display: flex;
+    flex-direction: column;
+    gap: mui.$mui-unit;
+}
+
+.previewNav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: $muted;
+    font-size: 14px;
+}
+
+.phone {
+    display: flex;
+    min-height: 560px;
+    flex-direction: column;
+    padding: mui.$mui-unit * 3 mui.$mui-unit * 2;
+    border: 8px solid $route;
+    border-radius: 32px;
+    background: var(--m3-surface, #ffffff);
+    color: $text;
+    gap: mui.$mui-unit * 1.5;
+}
+
+.previewSteps {
+    display: flex;
+    gap: 4px;
+}
+
+.previewStep,
+.previewStepDone {
+    height: 4px;
+    flex: 1 1 0;
+    border-radius: 2px;
+    background: $outline;
+}
+
+.previewStepDone {
+    background: var(--m3-primary, #a5000a);
+}
+
+.previewTitle {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 28px;
+}
+
+.previewBlock,
+.previewQuestion {
+    display: flex;
+    flex-direction: column;
+    font-size: 14px;
+    gap: 6px;
+}
+
+.previewField {
+    min-height: 40px;
+    padding: 10px 12px;
+    border: 1px solid $route;
+    border-radius: 8px;
+    color: $muted;
+    font-size: 14px;
+}
+
+.previewChoices {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.previewChoice {
+    padding: 8px 12px;
+    border: 1px solid $outline;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.previewMuted {
+    color: $muted;
+    font-size: 12px;
+}
+
+.previewButton {
+    padding: 10px;
+    border-radius: 20px;
+    margin-top: auto;
+    background: var(--m3-primary, #a5000a);
+    color: var(--m3-on-primary, #ffffff);
+    font-size: 14px;
+    text-align: center;
+}
+
+@media (max-width: 1100px) {
+    .builderLayout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .preview {
+        position: static;
+    }
+}
+
+@media (max-width: 600px) {
+    .pageHeader {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

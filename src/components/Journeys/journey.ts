@@ -294,6 +294,14 @@ export interface Journey {
     /** Whether the answers of the arrival are stored without the conversation. */
     survey: { anonymous: boolean };
     routes: JourneyRoutes;
+    /** The check-in grouped into pages; without it every check-in step is a page of its own. */
+    pages?: JourneyPage[];
+}
+
+export interface JourneyPage {
+    id: string;
+    title: LangMap;
+    stepIds: string[];
 }
 
 export interface JourneyTopic {
