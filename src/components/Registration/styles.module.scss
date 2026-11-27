@@ -139,3 +139,80 @@ $error: var(--m3-error, #ba1a1a);
         flex-wrap: wrap;
     }
 }
+
+.rowButton {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    padding: mui.$mui-unit * 1.5 mui.$mui-unit * 2;
+    border: 1px solid $outline;
+    border-radius: 12px;
+    background: none;
+    color: $text;
+    cursor: pointer;
+    font: inherit;
+    gap: mui.$mui-unit * 1.5;
+    text-align: left;
+
+    &:hover {
+        background: color-mix(in srgb, var(--m3-primary, #a5000a) 5%, transparent);
+    }
+
+    &:focus-visible {
+        outline: var(--admin-focus-ring-width, 2px) solid var(--admin-focus-ring-color, #a5000a);
+        outline-offset: 2px;
+    }
+
+    strong {
+        display: inline-flex;
+        align-items: center;
+        gap: mui.$mui-unit;
+    }
+}
+
+.processSelect {
+    width: 220px;
+    flex: 0 0 auto;
+}
+
+.stepItem {
+    display: flex;
+    flex-direction: column;
+    gap: mui.$mui-unit;
+}
+
+.stepEditor {
+    display: flex;
+    flex-direction: column;
+    padding: mui.$mui-unit * 2;
+    border: 1px solid $route;
+    border-radius: 12px;
+    margin-left: mui.$mui-unit * 3;
+    gap: mui.$mui-unit * 1.5;
+}
+
+.usedBy {
+    display: flex;
+    flex-direction: column;
+    gap: mui.$mui-unit * 0.5;
+}
+
+.danger {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: mui.$mui-unit * 2;
+    border-top: 1px solid $outline;
+    gap: mui.$mui-unit * 0.5;
+}
+
+@media (max-width: 600px) {
+    .row {
+        flex-wrap: wrap;
+    }
+
+    .processSelect {
+        width: 100%;
+    }
+}

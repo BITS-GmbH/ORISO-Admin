@@ -50,6 +50,10 @@ export const LazyRegistrationSettingsPage = lazyNamed(
     () => import('./TenantSettings/RegistrationSettings'),
     'RegistrationSettingsPage',
 );
+export const LazyRegistrationProcessPage = lazyNamed(
+    () => import('./TenantSettings/RegistrationSettings'),
+    'RegistrationProcessPage',
+);
 export const LazyPermissionsSettingsPage = lazyNamed(
     () => import('./TenantSettings/PermissionsSettings'),
     'PermissionsSettingsPage',

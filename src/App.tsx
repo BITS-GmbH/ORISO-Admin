@@ -48,6 +48,7 @@ import {
     LazyErstantwortSettingsPage,
     LazyGreetingSettingsPage,
     LazyRegistrationSettingsPage,
+    LazyRegistrationProcessPage,
     LazyGeneralSettingsPage,
     LazyGeneralTenantSettings,
     LazyGlobalLoginSettingsPage,
@@ -176,6 +177,11 @@ export const App = () => {
             path: `${routePathNames.themeSettings}/registration`,
             allowed: isSuperAdmin && can(PermissionAction.Update, Resource.Tenant) && runtimeConfig.journeysEnabled,
             page: <LazyRegistrationSettingsPage />,
+        },
+        {
+            path: `${routePathNames.themeSettings}/registration/:processId`,
+            allowed: isSuperAdmin && can(PermissionAction.Update, Resource.Tenant) && runtimeConfig.journeysEnabled,
+            page: <LazyRegistrationProcessPage />,
         },
         {
             path: `${routePathNames.themeSettings}/erstantwort`,
