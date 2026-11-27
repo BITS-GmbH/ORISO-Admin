@@ -76,12 +76,12 @@ export const RegistrationSettings = ({ store }: { store?: JourneyStore }) => {
         <div className={styles.page}>
             {workspace.failure && !openLink && (
                 <div className={styles.warning} role="alert" data-testid="registration-save-failure">
-                    <p className={styles.noticeTitle}>{t(`journeys.saveFailure.${workspace.failure}.title`)}</p>
-                    <p>{t(`journeys.saveFailure.${workspace.failure}.text`)}</p>
+                    <p className={styles.noticeTitle}>{t(`registration.saveFailure.${workspace.failure}.title`)}</p>
+                    <p>{t(`registration.saveFailure.${workspace.failure}.text`)}</p>
                     {workspace.failure === 'conflict' && (
                         <div>
                             <M3Button variant="tonal" onClick={workspace.reload}>
-                                {t('journeys.saveFailure.conflict.reload')}
+                                {t('registration.saveFailure.conflict.reload')}
                             </M3Button>
                         </div>
                     )}

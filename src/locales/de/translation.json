@@ -4994,5 +4994,18 @@
     "registration.preview.next": "Weiter",
     "registration.preview.finish": "Registrieren",
     "registration.preview.username": "Benutzername",
-    "registration.preview.password": "Passwort"
+    "registration.preview.password": "Passwort",
+    "registration.saveFailure.conflict.title": "Inzwischen hat jemand anderes gespeichert",
+    "registration.saveFailure.conflict.text": "Damit nichts überschrieben wird, wurde das Speichern angehalten. Laden Sie neu, prüfen Sie den Stand und ändern Sie dann weiter.",
+    "registration.saveFailure.conflict.reload": "Neu laden",
+    "registration.saveFailure.rejected.title": "Der Server hat den Ablauf abgelehnt",
+    "registration.saveFailure.rejected.text": "Er verstößt gegen eine Regel, zum Beispiel die Reihenfolge der Bausteine. Prüfen Sie die Seiten und speichern Sie erneut.",
+    "registration.saveFailure.failed.title": "Speichern hat nicht geklappt",
+    "registration.saveFailure.failed.text": "Ihre Änderungen sind noch hier. Versuchen Sie es gleich noch einmal.",
+    "registration.saveFailure.forbidden.title": "Keine Berechtigung",
+    "registration.saveFailure.forbidden.text": "Sie dürfen die Registrierung nicht ändern.",
+    "registration.discard.title": "Änderungen verwerfen?",
+    "registration.discard.text": "Sie haben an diesem Ablauf etwas geändert, das noch nicht gespeichert ist. Beim Verlassen geht das verloren.",
+    "registration.discard.discard": "Verwerfen",
+    "registration.discard.keep": "Weiter bearbeiten"
 }

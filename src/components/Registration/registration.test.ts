@@ -92,3 +92,23 @@ describe('registration processes', () => {
         expect(addableSteps(withoutPostcode)).toContainEqual({ kind: 'core', core: 'postcode' });
     });
 });
+
+describe('copies the server accepts', () => {
+    it('gives a copy only ids within the server pattern, its pages following its steps', () => {
+        const id = 'new:journey-abcdefgh-12';
+        const copy = findProcess(createProcess(shipped(), standardId, id, 'Kopie'), id)!;
+        const ids = [
+            ...(['departure', 'flight', 'arrival'] as const).flatMap((phase) =>
+                copy.phases[phase].flatMap((step) => [
+                    step.id,
+                    ...(step.questions ?? []).map((entry) => entry.id),
+                    ...(step.ratings ?? []).map((entry) => entry.id),
+                    ...(step.aspects ?? []).map((entry) => entry.id),
+                ]),
+            ),
+        ];
+        expect(ids.every((entry) => /^[A-Za-z0-9:._@-]{1,64}$/.test(entry))).toBe(true);
+        const stepIds = new Set(copy.phases.departure.map((step) => step.id));
+        expect(copy.pages?.flatMap((page) => page.stepIds).every((stepId) => stepIds.has(stepId))).toBe(true);
+    });
+});

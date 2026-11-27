@@ -4994,5 +4994,18 @@
     "registration.preview.next": "Next",
     "registration.preview.finish": "Register",
     "registration.preview.username": "User name",
-    "registration.preview.password": "Password"
+    "registration.preview.password": "Password",
+    "registration.saveFailure.conflict.title": "Someone else saved in the meantime",
+    "registration.saveFailure.conflict.text": "Saving stopped so nothing gets overwritten. Reload, check what is stored, then go on editing.",
+    "registration.saveFailure.conflict.reload": "Reload",
+    "registration.saveFailure.rejected.title": "The server refused the process",
+    "registration.saveFailure.rejected.text": "It breaks a rule, for example the order of blocks. Check the pages and save again.",
+    "registration.saveFailure.failed.title": "Saving did not work",
+    "registration.saveFailure.failed.text": "Your changes are still here. Try again in a moment.",
+    "registration.saveFailure.forbidden.title": "No permission",
+    "registration.saveFailure.forbidden.text": "You may not change the registration.",
+    "registration.discard.title": "Discard changes?",
+    "registration.discard.text": "You changed this process and have not saved yet. Leaving loses the changes.",
+    "registration.discard.discard": "Discard",
+    "registration.discard.keep": "Keep editing"
 }

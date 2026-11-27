@@ -77,12 +77,12 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
             </div>
             {failure && (
                 <div className={styles.warning} role="alert" data-testid="registration-save-failure">
-                    <p className={styles.noticeTitle}>{t(`journeys.saveFailure.${failure}.title`)}</p>
-                    <p>{t(`journeys.saveFailure.${failure}.text`)}</p>
+                    <p className={styles.noticeTitle}>{t(`registration.saveFailure.${failure}.title`)}</p>
+                    <p>{t(`registration.saveFailure.${failure}.text`)}</p>
                     {failure === 'conflict' && (
                         <div>
                             <M3Button variant="tonal" onClick={onReload}>
-                                {t('journeys.saveFailure.conflict.reload')}
+                                {t('registration.saveFailure.conflict.reload')}
                             </M3Button>
                         </div>
                     )}
@@ -209,10 +209,10 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
             )}
             {leaving && (
                 <Modal
-                    titleKey="journeys.discard.title"
-                    contentKey="journeys.discard.text"
-                    okLabelKey="journeys.discard.discard"
-                    cancelLabelKey="journeys.discard.keep"
+                    titleKey="registration.discard.title"
+                    contentKey="registration.discard.text"
+                    okLabelKey="registration.discard.discard"
+                    cancelLabelKey="registration.discard.keep"
                     onConfirm={() => navigate(overviewPath)}
                     onClose={() => setLeaving(false)}
                 />

@@ -15,6 +15,7 @@ import {
     type JourneyTopic,
     type NewStep,
 } from '../Journeys/journey';
+import { nextId } from '../Journeys/ids';
 import { pagesForCopy } from './registrationPages';
 
 /**
@@ -86,10 +87,41 @@ export const saveLink = (journeys: Journey[], link: JourneyLink, processId: stri
     );
 };
 
+/**
+ * A copy names its parts `<copy id>:<old id>`, which can outgrow the 64 characters the server
+ * allows for an id. Fresh draft ids keep every reference intact and short.
+ */
+const withShortIds = (journey: Journey, copyId: string): Journey => {
+    const fresh = new Map<string, string>();
+    const short = (old: string, kind: string) => {
+        if (!old.startsWith(`${copyId}:`)) return old;
+        if (!fresh.has(old)) fresh.set(old, nextId(kind));
+        return fresh.get(old) as string;
+    };
+    const step = (entry: JourneyStep): JourneyStep => ({
+        ...entry,
+        id: short(entry.id, 'step'),
+        questions: entry.questions?.map((question) => ({ ...question, id: short(question.id, 'question') })),
+        ratings: entry.ratings?.map((rating) => ({ ...rating, id: short(rating.id, 'rating') })),
+        aspects: entry.aspects?.map((aspect) => ({ ...aspect, id: short(aspect.id, 'aspect') })),
+    });
+    const phases = {
+        departure: journey.phases.departure.map(step),
+        flight: journey.phases.flight.map(step),
+        arrival: journey.phases.arrival.map(step),
+    };
+    const pages = journey.pages?.map((page) => ({
+        ...page,
+        id: short(page.id, 'page'),
+        stepIds: page.stepIds.map((stepId) => fresh.get(stepId) ?? stepId),
+    }));
+    return { ...journey, phases, pages };
+};
+
 export const createProcess = (journeys: Journey[], sourceId: string, id: string, name: string): Journey[] => {
     const source = findProcess(journeys, sourceId);
     const copy = source && duplicateJourney(journeys, sourceId, id, name);
-    return copy ? [...journeys, { ...copy, pages: pagesForCopy(source, id) }] : journeys;
+    return copy ? [...journeys, withShortIds({ ...copy, pages: pagesForCopy(source, id) }, id)] : journeys;
 };
 
 export const deleteProcess = (journeys: Journey[], id: string): Journey[] => {
