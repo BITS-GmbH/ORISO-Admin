@@ -211,12 +211,42 @@ export const removePage = (journey: Journey, pageId: string): PageResult => {
     return removeAnyPage(journey, pageId);
 };
 
+const german = (text: LangMap | undefined): LangMap => (text?.de ? { de: text.de } : {});
+
+/**
+ * A new question starts with placeholder words in German and English. Only the German stays: an
+ * English placeholder would outlive the question the editor then writes in German.
+ */
+const germanOnly = (journey: Journey, stepId: string): Journey => ({
+    ...journey,
+    phases: {
+        ...journey.phases,
+        departure: journey.phases.departure.map((step) =>
+            step.id !== stepId
+                ? step
+                : {
+                      ...step,
+                      questions: step.questions?.map((question) => ({
+                          ...question,
+                          label: german(question.label),
+                          options: question.options?.map((option) => ({ ...option, label: german(option.label) })),
+                      })),
+                  },
+        ),
+    },
+});
+
 /** Adds a block at the end of a page, if the rules allow it there. */
 export const addBlock = (journey: Journey, pageId: string, draft: NewStep, id: string): PageResult => {
     const pages = pagesOf(journey);
     const added = addStep(journey, 'departure', draft, id);
     if (added === journey) return { ok: false, reason: 'order' };
     const created = added.phases.departure.find((step) => step.id === id);
+    if (created?.kind === 'question')
+        return withPages(
+            germanOnly(added, id),
+            pages.map((page) => (page.id === pageId ? { ...page, stepIds: [...page.stepIds, id] } : page)),
+        );
     if (created && isAccountStep(created)) {
         return withPages(added, pagesOf({ ...added, pages }));
     }

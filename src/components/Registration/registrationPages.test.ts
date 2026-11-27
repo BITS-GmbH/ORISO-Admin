@@ -155,4 +155,11 @@ describe('registration pages', () => {
         };
         expect(pagesOf(stored).flatMap((page) => page.stepIds)).toContain('new:step-q');
     });
+
+    it('gives a new question German placeholder words only', () => {
+        const journey = ok(addBlock(standard(), pagesOf(standard())[1].id, { kind: 'question' }, 'new:step-q'));
+        const question = journey.phases.departure.find((step) => step.id === 'new:step-q')!.questions![0];
+        expect(Object.keys(question.label)).toEqual(['de']);
+        expect(question.options?.every((option) => Object.keys(option.label).join() === 'de')).toBe(true);
+    });
 });
