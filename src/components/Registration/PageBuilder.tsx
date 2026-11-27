@@ -11,11 +11,12 @@ import KeyboardArrowDown from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUp from '@mui/icons-material/KeyboardArrowUp';
 import LockOutlined from '@mui/icons-material/LockOutlined';
 import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined';
+import type { TFunction } from 'i18next';
 import { M3Button } from '../M3Button';
 import { M3Select } from '../M3Select';
 import { IconButton } from '../IconButton';
 import { FloatingLabelInput } from '../FloatingLabelInput';
-import { canRemoveStep, updateStep, type Journey, type NewStep } from '../Journeys/journey';
+import { canRemoveStep, updateStep, type Journey, type JourneyStep, type NewStep } from '../Journeys/journey';
 import { nextId } from '../Journeys/ids';
 import { stepTitle } from '../Journeys/stepText';
 import { addableSteps } from './registration';
@@ -42,6 +43,10 @@ import styles from './styles.module.scss';
 
 const LANGUAGE = 'de';
 const popupContainer = (node: HTMLElement) => node.parentElement ?? document.body;
+
+/** What the editor reads on a block: its heading, or for a question block its first question. */
+const blockName = (step: JourneyStep, t: TFunction) =>
+    step.title[LANGUAGE] || step.questions?.[0]?.label[LANGUAGE] || stepTitle(step, LANGUAGE, t);
 
 const newStepLabelKey = (draft: NewStep) => {
     if (draft.kind === 'core') return `journeys.core.${draft.core}`;
@@ -175,7 +180,7 @@ export const PageBuilder = ({ journey, onChange, onSelectPage, selectedPage, onE
                             </div>
                             <ol className={styles.steps}>
                                 {blocks.map((step) => {
-                                    const name = stepTitle(step, LANGUAGE, t);
+                                    const name = blockName(step, t);
                                     const open = editing === step.id;
                                     return (
                                         <li key={step.id} className={styles.stepItem}>
@@ -280,7 +285,7 @@ export const PageBuilder = ({ journey, onChange, onSelectPage, selectedPage, onE
                                 <li className={styles.emptyPage}>{t('registration.page.empty')}</li>
                             )}
                             {blocks.map((step, index) => {
-                                const name = stepTitle(step, LANGUAGE, t);
+                                const name = blockName(step, t);
                                 const open = editing === step.id;
                                 const movable = step.core !== 'topic';
                                 return (
