@@ -14,6 +14,7 @@ import {
     prepareForSave,
     processesOf,
     removeLink,
+    runEveryTopic,
     saveLink,
     setTopicOffered,
     setTopicProcess,
@@ -131,5 +132,17 @@ describe('saving a moved topic', () => {
         const moved = saveLink(stored, findLink(stored, 'l1')!, 'u25');
         const order = prepareForSave([...moved].reverse(), stored).map((journey) => journey.id);
         expect(order.indexOf(standardId)).toBeLessThan(order.indexOf('u25'));
+    });
+
+    it('makes one process run every topic, the others letting go even of topics no longer offered', () => {
+        const [standard] = shippedJourneys([{ id: 1, name: 'a' }]);
+        const other = { ...standard, id: 'other', routes: { registration: [18], links: [] } };
+        const next = runEveryTopic(
+            [{ ...standard, routes: { registration: [1, 2], links: [] } }, other],
+            standard.id,
+            [21, 22],
+        );
+        expect(findProcess(next, standard.id)?.routes.registration).toEqual([21, 22]);
+        expect(findProcess(next, 'other')?.routes.registration).toEqual([]);
     });
 });

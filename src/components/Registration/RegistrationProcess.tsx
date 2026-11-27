@@ -22,6 +22,7 @@ import {
     processOfTopic,
     processesOf,
     replaceJourney,
+    runEveryTopic,
     setTopicOffered,
     setTopicProcess,
 } from './registration';
@@ -84,7 +85,7 @@ const ProcessEditor = ({ stored, journeys, base, topics, saving, failure, onSave
         : [];
     const takeEveryTopic = () =>
         setDraft(
-            withTopics(
+            runEveryTopic(
                 draft,
                 stored.id,
                 topics.map((topic) => topic.id),

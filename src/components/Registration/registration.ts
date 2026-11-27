@@ -171,3 +171,19 @@ export const prepareForSave = (next: Journey[], stored: Journey[]): Journey[] =>
         ...prepared.filter((journey) => !givesUpRoutes(journey, stored)),
     ];
 };
+
+/**
+ * Makes `processId` the one process of the registration: it takes every given topic, and the others
+ * let go of theirs, also of topics no longer offered, which the editor cannot see any more.
+ */
+export const runEveryTopic = (journeys: Journey[], processId: string, topicIds: number[]): Journey[] => {
+    const released = journeys.map((journey) =>
+        journey.id === processId || journey.routes.registration.length === 0
+            ? journey
+            : { ...journey, routes: { ...journey.routes, registration: [] } },
+    );
+    return replaceJourney(released, {
+        ...(findProcess(released, processId) as Journey),
+        routes: { ...(findProcess(released, processId) as Journey).routes, registration: [...topicIds] },
+    });
+};
