@@ -3,6 +3,8 @@ import { shippedJourneys, type Journey } from '../Journeys/journey';
 import {
     addableSteps,
     asOneFlow,
+    registrationHints,
+    withFinder,
     canDeleteProcess,
     createProcess,
     defaultProcessOf,
@@ -92,7 +94,9 @@ describe('registration processes', () => {
         };
         expect(addableSteps(process)).toContainEqual({ kind: 'question' });
         expect(addableSteps(process)).not.toContainEqual({ kind: 'core', core: 'postcode' });
-        expect(addableSteps(withoutPostcode)).toContainEqual({ kind: 'core', core: 'postcode' });
+        // The postcode is asked by "Beratungsstelle finden" or "Postleitzahl (Statistik)" now.
+        expect(addableSteps(withoutPostcode)).not.toContainEqual({ kind: 'core', core: 'postcode' });
+        expect(addableSteps(withoutPostcode)).toContainEqual({ kind: 'core', core: 'postcodeStats' });
     });
 });
 
@@ -156,5 +160,26 @@ describe('saving a moved topic', () => {
         expect(findProcess(next, standard.id)?.routes).toEqual({ registration: [21, 22], links: [link] });
         expect(findProcess(next, 'other')?.routes).toEqual({ registration: [], links: [] });
         expect(asOneFlow(next, standard.id, [21, 22])).toEqual(next);
+    });
+
+    it('turns the stored postcode and centre pair into "Beratungsstelle finden"', () => {
+        const process = defaultProcessOf(shipped())!;
+        const found = withFinder(process);
+        expect(found.phases.departure.map((step) => step.core)).not.toContain('postcode');
+        expect(found.phases.departure.map((step) => step.core)).toContain('agency');
+        expect(withFinder(found)).toBe(found);
+    });
+
+    it('says what the registration lacks without refusing it', () => {
+        const process = withFinder(defaultProcessOf(shipped())!);
+        expect(registrationHints(process)).toEqual(['noStatsPostcode']);
+        const listOnly = {
+            ...process,
+            phases: {
+                ...process.phases,
+                departure: process.phases.departure.filter((step) => step.core !== 'agency'),
+            },
+        };
+        expect(registrationHints(listOnly)).toEqual(['noCentre', 'noStatsPostcode']);
     });
 });

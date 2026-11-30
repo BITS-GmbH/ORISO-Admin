@@ -55,6 +55,8 @@ export const CORE_ELEMENTS = [
     'age',
     'gender',
     'topics',
+    'postcodeStats',
+    'agencyList',
     'username',
     'consent',
     'email',
@@ -85,10 +87,16 @@ const ALL: readonly ConversationType[] = CONVERSATION_TYPES;
 const CORE_RULES: Record<CoreElementId, ElementRule> = {
     // Always first: in the registration the topic picks the journey (Frank, 2026-11-18).
     topic: { phases: ['departure'], types: COUNSELLING, must: true },
+    // Before "Beratungsstelle finden" asked the postcode itself, a step of its own; kept for stored
+    // journeys, never offered (ORISO-Frontend#2526).
     postcode: { phases: ['departure'], types: MAIL },
-    // The postcode often finds several centres: the centre is fixed only by this step, or before it
-    // by a link or subdomain of its own (Frank, 2026-11-18).
-    agency: { phases: ['departure'], types: MAIL, keep: true },
+    // "Beratungsstelle finden": the postcode, then the centres that match it (ORISO-Frontend#2526).
+    agency: { phases: ['departure'], types: MAIL },
+    // The person's postcode for the statistics; it finds and filters nothing. Asked on a centre's
+    // own link, where the centre is fixed already (ORISO-Frontend#2526).
+    postcodeStats: { phases: ['departure'], types: MAIL },
+    // The topic's centres without a postcode, e.g. nationwide or online ones (ORISO-Frontend#2526).
+    agencyList: { phases: ['departure'], types: MAIL },
     // Narrows the centres to those with a counsellor speaking the chosen language (ADR-039).
     language: { phases: ['departure'], types: MAIL },
     // Fill the session's own fields: age, gender, and the topics besides the main one (ADR-039).
@@ -275,6 +283,8 @@ export interface JourneyStep {
     profile?: BlockProfile;
     /** "Choose a topic" only: the topic is already set by the link, the screen is skipped. */
     preselected?: boolean;
+    /** "Beratungsstellen-Liste" only: which centres, and whether a single one is chosen at once. */
+    agencyList?: AgencyListSettings;
 }
 
 /** A link of its own. Its name is the label an enquiry carries in the inbox. */
@@ -309,6 +319,13 @@ export interface Journey {
     pages?: JourneyPage[];
     /** Rules that narrow the centres by answers (ADR-039). */
     agencyRules?: AgencyRule[];
+}
+
+export interface AgencyListSettings {
+    /** All centres of the topic, or only those without a postcode (nationwide, online). */
+    scope: 'all' | 'withoutPostcode';
+    /** With exactly one centre in the list: choose it without asking. */
+    autoSelectSingle: boolean;
 }
 
 export interface JourneyPage {
@@ -365,6 +382,14 @@ const CORE_TEXTS: Record<CoreElementId, { title: LangMap; description: LangMap }
     topics: {
         title: l('Welche Probleme liegen Ihrer Meinung nach vor?', 'Which problems do you think there are?'),
         description: l('Mehrfachauswahl möglich.', 'You can choose several.'),
+    },
+    postcodeStats: {
+        title: l('Wo wohnen Sie?', 'Where do you live?'),
+        description: l('Ihre Postleitzahl, nur für die Statistik.', 'Your postcode, for the statistics only.'),
+    },
+    agencyList: {
+        title: l('Beratungsstelle wählen', 'Choose a counselling centre'),
+        description: l('Wählen Sie eine Beratungsstelle aus der Liste.', 'Choose a counselling centre from the list.'),
     },
     username: {
         title: l('Benutzername und Passwort', 'User name and password'),
@@ -637,8 +662,12 @@ export const hasValidOrder = (steps: JourneyStep[], topicLater = false) => {
     const postcode = steps.findIndex((step) => step.core === 'postcode');
     const agency = steps.findIndex((step) => step.core === 'agency');
     const language = steps.findIndex((step) => step.core === 'language');
+    const agencyList = steps.findIndex((step) => step.core === 'agencyList');
     if (topic > 0 && !topicLater) return false;
     if (topic >= 0 && topics > topic) return false;
+    if (language >= 0 && agencyList >= 0 && language > agencyList) return false;
+    // Both search the topic's centres, so the topic comes first.
+    if (topic >= 0 && ((agency >= 0 && agency < topic) || (agencyList >= 0 && agencyList < topic))) return false;
     if (language >= 0 && agency >= 0 && language > agency) return false;
     return postcode < 0 || agency < 0 || postcode < agency;
 };

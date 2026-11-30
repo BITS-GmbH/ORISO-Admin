@@ -4667,8 +4667,8 @@
     "journeys.phaseUnit.arrival": "Bei der Ankunft ist jeder Schritt eine eigene Nachricht im Chat. Ein Frageschritt mit mehreren Fragen bleibt eine Nachricht.",
     "journeys.step.screen": "Bildschirm",
     "journeys.step.message": "Nachricht",
-    "journeys.core.agency": "Beratungsstelle wählen",
-    "journeys.coreHelp.agency": "Hier steht die Beratungsstelle fest – die Postleitzahl liefert oft mehrere. Mit Postleitzahl aus deren Treffern, ohne aus der Liste des Themas. Entfällt bei eigenem Link oder Subdomain.",
+    "journeys.core.agency": "Beratungsstelle finden",
+    "journeys.coreHelp.agency": "Die Person gibt ihre Postleitzahl ein und wählt eine der passenden Beratungsstellen. Entfällt am Link einer Stelle.",
     "journeys.core.agencyGreeting": "Begrüßung der Beratungsstelle",
     "journeys.coreHelp.agencyGreeting": "Die eingestellte Begrüßung: von der Gruppe, sonst der Beratungsstelle, dem Träger oder der Plattform.",
     "journeys.core.suggestAlternative": "Alternative Beratung vorschlagen",
@@ -5158,5 +5158,16 @@
     "registration.flow.newBranch": "Neue Verzweigung",
     "registration.flow.otherwise": "sonst",
     "registration.flow.done": "Fertig",
-    "registration.flow.conditionTitle": "Wann wird „{{name}}“ gezeigt?"
+    "registration.flow.conditionTitle": "Wann wird „{{name}}“ gezeigt?",
+    "journeys.core.postcodeStats": "Postleitzahl (Statistik)",
+    "journeys.coreHelp.postcodeStats": "Fragt nur die Postleitzahl, für die Statistik; sucht und filtert nichts. Am Link einer Stelle Pflicht, die Anfrage bleibt bei der Stelle.",
+    "journeys.core.agencyList": "Beratungsstellen-Liste",
+    "journeys.coreHelp.agencyList": "Zeigt die Beratungsstellen des Themas ohne Postleitzahl, zum Beispiel bundesweite oder Online-Stellen.",
+    "registration.agencyList.scope": "Welche Beratungsstellen",
+    "registration.agencyList.scopeAll": "Alle Beratungsstellen des Themas",
+    "registration.agencyList.scopeWithoutPostcode": "Nur Beratungsstellen ohne Postleitzahl (bundesweit, online)",
+    "registration.agencyList.autoSelectSingle": "Bei genau einer Beratungsstelle diese direkt wählen",
+    "registration.hint.noCentre": "Kein Baustein legt eine Beratungsstelle fest. Registrieren geht dann nur über den Link einer Stelle.",
+    "registration.hint.finderAndList": "„Beratungsstelle finden“ und „Beratungsstellen-Liste“ stehen beide in der Registrierung; die Person wählt dann zweimal.",
+    "registration.hint.noStatsPostcode": "Ohne „Postleitzahl (Statistik)“ fragt der Link einer Stelle die Postleitzahl mit einer Standardseite („Wo wohnen Sie? Ihre Beratungsstelle bleibt …“)."
 }

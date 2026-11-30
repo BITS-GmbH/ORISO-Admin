@@ -26,7 +26,7 @@ export type ConditionSource =
       };
 
 /** Pages a registration cannot do without: they always show. */
-const ALWAYS_SHOWN = ['topic', 'postcode', 'agency', 'username', 'consent', 'email'];
+const ALWAYS_SHOWN = ['topic', 'postcode', 'agency', 'agencyList', 'username', 'consent', 'email'];
 
 const stepById = (journey: Journey) => new Map(journey.phases.departure.map((step) => [step.id, step]));
 
@@ -104,7 +104,7 @@ export interface AgencyRule {
 export const agencyRuleSources = (journey: Journey, pages: JourneyPage[]): ConditionSource[] => {
     const byId = stepById(journey);
     const ordered = pages.flatMap((page) => page.stepIds).map((id) => byId.get(id));
-    const agencyAt = ordered.findIndex((step) => step?.core === 'agency');
+    const agencyAt = ordered.findIndex((step) => step?.core === 'agency' || step?.core === 'agencyList');
     return (agencyAt < 0 ? ordered : ordered.slice(0, agencyAt))
         .filter((step): step is JourneyStep => step !== undefined)
         .flatMap(sourcesOf);

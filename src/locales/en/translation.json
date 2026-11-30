@@ -4667,8 +4667,8 @@
     "journeys.phaseUnit.arrival": "At arrival every step is one chat message. A question step with several questions stays one message.",
     "journeys.step.screen": "screen",
     "journeys.step.message": "message",
-    "journeys.core.agency": "Choose a counselling centre",
-    "journeys.coreHelp.agency": "This fixes the centre – the postcode often finds several. With a postcode from its matches, without from the topic's list. Skipped with a link or subdomain of its own.",
+    "journeys.core.agency": "Find a counselling centre",
+    "journeys.coreHelp.agency": "The person enters their postcode and chooses one of the matching centres. Left out on a centre's own link.",
     "journeys.core.agencyGreeting": "Greeting of the counselling centre",
     "journeys.coreHelp.agencyGreeting": "The greeting set up for the group, else the centre, the Träger or the platform.",
     "journeys.core.suggestAlternative": "Suggest another service",
@@ -5158,5 +5158,16 @@
     "registration.flow.newBranch": "New branch",
     "registration.flow.otherwise": "otherwise",
     "registration.flow.done": "Done",
-    "registration.flow.conditionTitle": "When is “{{name}}” shown?"
+    "registration.flow.conditionTitle": "When is “{{name}}” shown?",
+    "journeys.core.postcodeStats": "Postcode (statistics)",
+    "journeys.coreHelp.postcodeStats": "Asks the postcode only, for the statistics; it finds and filters nothing. Required on a centre's own link; the enquiry stays with that centre.",
+    "journeys.core.agencyList": "List of counselling centres",
+    "journeys.coreHelp.agencyList": "Shows the topic's centres without a postcode, for example nationwide or online centres.",
+    "registration.agencyList.scope": "Which centres",
+    "registration.agencyList.scopeAll": "All centres of the topic",
+    "registration.agencyList.scopeWithoutPostcode": "Only centres without a postcode (nationwide, online)",
+    "registration.agencyList.autoSelectSingle": "With exactly one centre, choose it at once",
+    "registration.hint.noCentre": "No block fixes a counselling centre. Registering then only works through a centre's own link.",
+    "registration.hint.finderAndList": "“Find a counselling centre” and “List of counselling centres” are both in the registration; the person then chooses twice.",
+    "registration.hint.noStatsPostcode": "Without “Postcode (statistics)”, a centre's own link asks the postcode with a standard page (“Where do you live? Your counselling centre stays …”)."
 }

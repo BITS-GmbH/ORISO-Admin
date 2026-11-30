@@ -159,10 +159,10 @@ describe('must steps', () => {
         expect(coresOf(moved, 'departure')).toEqual(['topic', 'email', 'postcode', 'agency', 'username', 'consent']);
     });
 
-    it('keeps "choose a centre": the postcode often finds several, so it is not removable', () => {
+    it('lets "Beratungsstelle finden" go, for a list of centres instead (ORISO-Frontend#2526)', () => {
         const journey = mail();
         const agency = stepOf(journey, 'agency');
-        expect(canRemoveStep(agency)).toBe(false);
+        expect(canRemoveStep(agency)).toBe(true);
         expect(canMoveStep(agency)).toBe(true);
     });
 });
@@ -416,6 +416,8 @@ describe('core elements are used once per journey', () => {
             'topic',
             'postcode',
             'agency',
+            'postcodeStats',
+            'agencyList',
             'language',
             'age',
             'gender',
@@ -425,6 +427,8 @@ describe('core elements are used once per journey', () => {
             'email',
         ]);
         expect(choices.filter((choice) => !choice.used).map((choice) => choice.id)).toEqual([
+            'postcodeStats',
+            'agencyList',
             'language',
             'age',
             'gender',

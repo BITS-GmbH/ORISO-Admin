@@ -24,6 +24,7 @@ import {
     defaultProcessOf,
     findProcess,
     linksOfMail,
+    registrationHints,
     removeLink,
     replaceJourney,
     saveLink,
@@ -93,6 +94,7 @@ const FlowEditor = ({
     const dirty = JSON.stringify(oneFlow(draft)) !== JSON.stringify(journeys);
     const setFlow = (next: Journey) => setDraft(replaceJourney(draft, next));
     const links = linksOfMail(draft);
+    const hints = registrationHints(flow);
     const saveNow = (next: Journey[]) => onSave(oneFlow(next), base);
 
     useEffect(() => {
@@ -248,6 +250,13 @@ const FlowEditor = ({
                 </div>
             </Card>
 
+            {hints.length > 0 && (
+                <div className={styles.notice} role="status" data-testid="registration-hints">
+                    {hints.map((hint) => (
+                        <p key={hint}>{t(`registration.hint.${hint}`)}</p>
+                    ))}
+                </div>
+            )}
             <div className={styles.saveBar} data-testid="registration-save-bar">
                 <span className={styles.help}>
                     {dirty ? t('registration.process.unsaved') : t('registration.process.saved')}

@@ -168,7 +168,7 @@ export const registrationSteps = (journey: Journey): JourneyStep[] => journey.ph
 export const addableSteps = (journey: Journey): NewStep[] => [
     { kind: 'question' },
     ...coreChoices(journey, 'departure')
-        .filter((choice) => !choice.used && choice.allowed)
+        .filter((choice) => !choice.used && choice.allowed && choice.id !== 'postcode')
         .map((choice): NewStep => ({ kind: 'core', core: choice.id })),
     ...addonChoices(journey, 'departure')
         .filter((choice) => !choice.used && choice.allowed)
@@ -222,12 +222,42 @@ export const runEveryTopic = (journeys: Journey[], processId: string, topicIds: 
 };
 
 /**
+ * "Beratungsstelle finden" asks the postcode itself now (ORISO-Frontend#2526): the postcode step
+ * stored before it goes, and so does the page it leaves empty.
+ */
+export const withFinder = (journey: Journey): Journey => {
+    const steps = journey.phases.departure;
+    const postcode = steps.find((step) => step.core === 'postcode');
+    if (!postcode || !steps.some((step) => step.core === 'agency')) return journey;
+    return {
+        ...journey,
+        phases: { ...journey.phases, departure: steps.filter((step) => step.id !== postcode.id) },
+        pages: journey.pages
+            ?.map((page) => ({ ...page, stepIds: page.stepIds.filter((id) => id !== postcode.id) }))
+            .filter((page) => page.stepIds.length > 0),
+    };
+};
+
+export type RegistrationHint = 'noCentre' | 'finderAndList' | 'noStatsPostcode';
+
+/** What the registration may lack, said when it is saved; none of it refuses the save. */
+export const registrationHints = (journey: Journey): RegistrationHint[] => {
+    const has = (core: string) => journey.phases.departure.some((step) => step.core === core);
+    const hints: RegistrationHint[] = [];
+    if (!has('agency') && !has('agencyList')) hints.push('noCentre');
+    if (has('agency') && has('agencyList')) hints.push('finderAndList');
+    if (!has('postcodeStats')) hints.push('noStatsPostcode');
+    return hints;
+};
+
+/**
  * The registration is one flowchart (ADR-039): `flowId` runs every offered topic and holds every
  * link; other stored processes let go of theirs, so older data folds in on the next save.
  */
 export const asOneFlow = (journeys: Journey[], flowId: string, topicIds: number[]): Journey[] => {
-    const flow = findProcess(journeys, flowId);
-    if (!flow) return journeys;
+    const stored = findProcess(journeys, flowId);
+    if (!stored) return journeys;
+    const flow = withFinder(stored);
     const others = processesOf(journeys).filter((journey) => journey.id !== flowId);
     const ownLinks = new Set(flow.routes.links.map((link) => link.id));
     const movedLinks = others.flatMap((journey) => journey.routes.links).filter((link) => !ownLinks.has(link.id));
@@ -240,7 +270,7 @@ export const asOneFlow = (journeys: Journey[], flowId: string, topicIds: number[
     const sameTopics =
         flow.routes.registration.length === topicIds.length &&
         topicIds.every((id) => flow.routes.registration.includes(id));
-    if (sameTopics && movedLinks.length === 0) return released;
+    if (sameTopics && movedLinks.length === 0 && flow === stored) return released;
     return replaceJourney(released, {
         ...flow,
         routes: { registration: [...topicIds], links: [...flow.routes.links, ...movedLinks] },

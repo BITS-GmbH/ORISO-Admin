@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { M3Button } from '../M3Button';
-import type { JourneyStep } from '../Journeys/journey';
+import { M3Select } from '../M3Select';
+import { M3Switch } from '../M3Switch';
+import type { AgencyListSettings, JourneyStep } from '../Journeys/journey';
 import { JourneyQuestionsEditor } from '../Journeys/JourneyQuestionsEditor';
 import { TranslatableField } from '../Journeys/TranslatableField';
 import styles from './styles.module.scss';
@@ -19,6 +21,7 @@ export const StepEditor = ({ step, language, onApply, onCancel }: StepEditorProp
     const [draft, setDraft] = useState<JourneyStep>(step);
     const fromPlatform = step.kind === 'core' || step.kind === 'addon';
     const machine = draft.machine ?? [];
+    const listSettings: AgencyListSettings = draft.agencyList ?? { scope: 'all', autoSelectSingle: true };
 
     return (
         <div className={styles.stepEditor} data-testid={`registration-step-editor-${step.id}`}>
@@ -39,6 +42,28 @@ export const StepEditor = ({ step, language, onApply, onCancel }: StepEditorProp
                 machine={machine.includes(language)}
                 onChange={(description) => setDraft({ ...draft, description })}
             />
+            {draft.core === 'agencyList' && (
+                <div className={styles.cardBody}>
+                    <M3Select<AgencyListSettings['scope']>
+                        aria-label={t('registration.agencyList.scope')}
+                        value={listSettings.scope}
+                        options={[
+                            { value: 'all', label: t('registration.agencyList.scopeAll') },
+                            { value: 'withoutPostcode', label: t('registration.agencyList.scopeWithoutPostcode') },
+                        ]}
+                        onChange={(scope: AgencyListSettings['scope']) =>
+                            setDraft({ ...draft, agencyList: { ...listSettings, scope } })
+                        }
+                    />
+                    <M3Switch
+                        label={t('registration.agencyList.autoSelectSingle')}
+                        checked={listSettings.autoSelectSingle}
+                        onChange={(autoSelectSingle: boolean) =>
+                            setDraft({ ...draft, agencyList: { ...listSettings, autoSelectSingle } })
+                        }
+                    />
+                </div>
+            )}
             {draft.kind === 'question' && (
                 <JourneyQuestionsEditor
                     questions={draft.questions ?? []}
