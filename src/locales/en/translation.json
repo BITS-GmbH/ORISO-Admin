@@ -5072,5 +5072,17 @@
     "registration.condition.source.question": "Question",
     "registration.condition.rule.topic": "the topic is {{values}}",
     "registration.condition.rule.topics": "{{values}} is ticked",
-    "registration.condition.rule.answer": "{{values}} is chosen for “{{question}}”"
+    "registration.condition.rule.answer": "{{values}} is chosen for “{{question}}”",
+    "registration.flow.newPage": "New page",
+    "registration.flow.emptyPage": "still empty, add blocks under “Pages”",
+    "registration.flow.insertBranch": "Insert page with condition",
+    "registration.routing.title": "Narrow counselling centres by answers",
+    "registration.routing.intro": "When the condition matches, the registration offers only these centres. Several matching rules narrow together. If none of them is nearby, the person sees all nearby centres.",
+    "registration.routing.help": "The rule applies when the answers before the centre choice match.",
+    "registration.routing.agencies": "Offer only these centres",
+    "registration.routing.addAgency": "Add centre",
+    "registration.routing.only": "Then only: {{agencies}}",
+    "registration.routing.add": "Add rule",
+    "registration.routing.edit": "Edit rule",
+    "registration.routing.remove": "Remove rule"
 }

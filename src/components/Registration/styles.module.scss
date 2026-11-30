@@ -640,3 +640,89 @@ $error: var(--m3-error, #ba1a1a);
     color: var(--m3-primary, #a5000a);
     font-size: 13px;
 }
+
+.pageFlowOpen {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    gap: 4px;
+    text-align: left;
+
+    &:focus-visible {
+        outline: var(--admin-focus-ring-width, 2px) solid var(--admin-focus-ring-color, #a5000a);
+        outline-offset: 2px;
+    }
+}
+
+.pageFlowNode {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: mui.$mui-unit;
+}
+
+.pageFlowInsert {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    padding: 2px mui.$mui-unit;
+    margin: mui.$mui-unit 0 0 mui.$mui-unit * 1.5;
+    border: 1px dashed $route;
+    border-radius: 999px;
+    background: var(--m3-surface, #fff);
+    color: $muted;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    gap: 4px;
+
+    svg {
+        font-size: 16px;
+    }
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--m3-primary, #a5000a);
+        color: var(--m3-primary, #a5000a);
+    }
+}
+
+.routing {
+    display: flex;
+    flex-direction: column;
+    padding-top: mui.$mui-unit * 2;
+    border-top: 1px solid $outline;
+    margin-top: mui.$mui-unit * 2;
+    gap: mui.$mui-unit;
+
+    .blockTitle {
+        display: inline-flex;
+        align-items: center;
+        gap: mui.$mui-unit;
+    }
+}
+
+.routingList {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    margin: 0;
+    gap: mui.$mui-unit;
+    list-style: none;
+}
+
+.routingRule {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: mui.$mui-unit * 1.5 mui.$mui-unit * 2;
+    border: 1px solid $outline;
+    border-radius: 16px;
+    gap: mui.$mui-unit;
+}

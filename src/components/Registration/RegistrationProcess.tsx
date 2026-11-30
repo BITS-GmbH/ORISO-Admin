@@ -28,6 +28,7 @@ import {
 } from './registration';
 import { PageBuilder } from './PageBuilder';
 import { PageFlow } from './PageFlow';
+import type { AgencyChoice } from './AgencyRules';
 import type { PageResult } from './registrationPages';
 import { asksTopicLater } from './registrationPages';
 import { completeLanguages, translateProcess } from './processTranslation';
@@ -54,6 +55,7 @@ interface EditorProps {
     journeys: Journey[];
     base: JourneyBase;
     topics: JourneyTopic[];
+    agencies: AgencyChoice[];
     saving: boolean;
     failure?: string;
     onSave: (next: Journey[], base: JourneyBase) => Promise<boolean>;
@@ -69,6 +71,7 @@ const ProcessEditor = ({
     journeys,
     base,
     topics,
+    agencies,
     saving,
     failure,
     onSave,
@@ -299,6 +302,7 @@ const ProcessEditor = ({
                                     <PageFlow
                                         journey={process}
                                         topics={conditionTopics}
+                                        agencies={agencies}
                                         language={language}
                                         selectedPage={selectedPage}
                                         onSelectPage={setSelectedPage}
@@ -388,7 +392,7 @@ interface RegistrationProcessProps {
 
 export const RegistrationProcess = ({ processId, store }: RegistrationProcessProps) => {
     const { t } = useTranslation();
-    const { status, topics, workspace, save } = useRegistration(store);
+    const { status, topics, agencies, workspace, save } = useRegistration(store);
     // Kept outside the editor: it is mounted anew after every save.
     const [view, setView] = useState<EditorView>('pages');
 
@@ -416,6 +420,7 @@ export const RegistrationProcess = ({ processId, store }: RegistrationProcessPro
             journeys={workspace.journeys}
             base={workspace.base}
             topics={topics}
+            agencies={agencies}
             saving={workspace.saving}
             failure={workspace.failure}
             onSave={async (next, base) => (await save(next, base)).ok}

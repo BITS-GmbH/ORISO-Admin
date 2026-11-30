@@ -6,10 +6,13 @@ import {
     movePage,
     pagesOf,
     removeBlock,
+    setAgencyRules,
     setPageCondition,
+    withPages,
     type PageResult,
 } from './registrationPages';
 import { conditionSources } from './pageConditions';
+import { createProcess } from './registration';
 
 const ok = (result: PageResult) => {
     if (!result.ok) throw new Error(`refused: ${result.reason}`);
@@ -83,5 +86,50 @@ describe('page conditions', () => {
             }),
         );
         expect(pagesOf(conditional).find((page) => page.id === 'new:page-b')?.when).toBeUndefined();
+    });
+
+    it('keeps a branch working in a copy of the process', () => {
+        const journey = branching();
+        const question = questionOf(journey, 'new:step-q');
+        const conditional = ok(
+            setPageCondition(journey, 'new:page-b', {
+                match: 'all',
+                rules: [
+                    {
+                        kind: 'answer',
+                        stepId: 'new:step-q',
+                        questionId: question.id,
+                        optionIds: [question.options[0].id],
+                    },
+                ],
+            }),
+        );
+        const copies = createProcess([{ ...conditional, id: 'p1' }], 'p1', 'new:copy', 'Kopie');
+        const copy = copies.find((candidate) => candidate.id === 'new:copy')!;
+        const branch = pagesOf(copy).find((page) => page.when);
+        expect(branch).toBeDefined();
+        const rule = branch!.when!.rules[0];
+        expect(rule.kind === 'answer' && copy.phases.departure.some((step) => step.id === rule.stepId)).toBe(true);
+        expect(withPages(copy, pagesOf(copy)).ok).toBe(true);
+    });
+
+    it('keeps routing rules on what is asked before the centre, and refuses others', () => {
+        const journey = branching();
+        const question = questionOf(journey, 'new:step-q');
+        const rule = (stepId: string, agencyIds: number[]) => ({
+            id: 'new:rule-1',
+            when: {
+                match: 'all' as const,
+                rules: [
+                    { kind: 'answer' as const, stepId, questionId: question.id, optionIds: [question.options[0].id] },
+                ],
+            },
+            agencyIds,
+        });
+        expect(ok(setAgencyRules(journey, [rule('new:step-q', [4])])).agencyRules).toHaveLength(1);
+        expect(setAgencyRules(journey, [rule('new:step-q', [])])).toEqual({ ok: false, reason: 'condition' });
+        expect(setAgencyRules(journey, [rule('gone', [4])])).toEqual({ ok: false, reason: 'condition' });
+        const routed = ok(setAgencyRules(journey, [rule('new:step-q', [4])]));
+        expect(removeBlock(routed, 'new:step-q')).toEqual({ ok: false, reason: 'condition' });
     });
 });

@@ -1,4 +1,4 @@
-import type { PageCondition } from '../Registration/pageConditions';
+import type { AgencyRule, PageCondition } from '../Registration/pageConditions';
 import {
     CONVERSATION_TYPES,
     MODULE_LANGUAGES,
@@ -307,6 +307,8 @@ export interface Journey {
     routes: JourneyRoutes;
     /** The check-in grouped into pages; without it every check-in step is a page of its own. */
     pages?: JourneyPage[];
+    /** Rules that narrow the centres by answers (ADR-039). */
+    agencyRules?: AgencyRule[];
 }
 
 export interface JourneyPage {

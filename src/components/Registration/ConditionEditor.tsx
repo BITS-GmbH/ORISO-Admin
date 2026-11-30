@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import Add from '@mui/icons-material/Add';
 import DeleteOutline from '@mui/icons-material/DeleteOutlineOutlined';
@@ -34,6 +34,10 @@ const withChosen = (rule: ConditionRule, source: ConditionSource | undefined, ne
     return { ...rule, optionIds: next.map((i) => source.options[i].id) };
 };
 
+/** The question nearest above the page, else whatever was asked last: what a branch most often reads. */
+const defaultSource = (sources: ConditionSource[]) =>
+    [...sources].reverse().find((source) => source.kind === 'answer') ?? sources[sources.length - 1];
+
 interface ConditionEditorProps {
     when: PageCondition | undefined;
     sources: ConditionSource[];
@@ -41,16 +45,37 @@ interface ConditionEditorProps {
     language: string;
     onApply: (when: PageCondition | undefined) => void;
     onCancel: () => void;
+    /** Shown above the rules, e.g. the centres a routing rule allows. */
+    children?: ReactNode;
+    /** Whether that extra part is filled in; apply waits for it. */
+    extraComplete?: boolean;
+    /** Offer "show always" (a page) or not (a routing rule always has rules). */
+    allowAlways?: boolean;
 }
 
 /** When a page shows: rules on earlier answers, joined by "and" or "or". */
-export const ConditionEditor = ({ when, sources, topics, language, onApply, onCancel }: ConditionEditorProps) => {
+export const ConditionEditor = ({
+    when,
+    sources,
+    topics,
+    language,
+    onApply,
+    onCancel,
+    children,
+    extraComplete = true,
+    allowAlways = true,
+}: ConditionEditorProps) => {
     const { t } = useTranslation();
     const [match, setMatch] = useState<PageCondition['match']>(when?.match ?? 'all');
-    const [rules, setRules] = useState<ConditionRule[]>(when?.rules ?? []);
+    const [rules, setRules] = useState<ConditionRule[]>(
+        when?.rules ?? (sources.length > 0 ? [emptyRule(defaultSource(sources))] : []),
+    );
     const setRule = (index: number, rule: ConditionRule) =>
         setRules((current) => current.map((candidate, i) => (i === index ? rule : candidate)));
-    const complete = rules.every((rule) => (rule.kind === 'answer' ? rule.optionIds : rule.topicIds).length > 0);
+    const complete =
+        extraComplete &&
+        rules.length > 0 &&
+        rules.every((rule) => (rule.kind === 'answer' ? rule.optionIds : rule.topicIds).length > 0);
 
     if (sources.length === 0) {
         return (
@@ -67,7 +92,10 @@ export const ConditionEditor = ({ when, sources, topics, language, onApply, onCa
 
     return (
         <div className={styles.conditionEditor} data-testid="registration-condition-editor">
-            <p className={styles.help}>{t('registration.condition.help')}</p>
+            {children}
+            <p className={styles.help}>
+                {t(allowAlways ? 'registration.condition.help' : 'registration.routing.help')}
+            </p>
             {rules.length > 1 && (
                 <M3Select<PageCondition['match']>
                     aria-label={t('registration.condition.match')}
@@ -135,7 +163,7 @@ export const ConditionEditor = ({ when, sources, topics, language, onApply, onCa
                 <M3Button
                     variant="text"
                     icon={<Add />}
-                    onClick={() => setRules((current) => [...current, emptyRule(sources[sources.length - 1])])}
+                    onClick={() => setRules((current) => [...current, emptyRule(defaultSource(sources))])}
                 >
                     {t('registration.condition.addRule')}
                 </M3Button>
@@ -144,7 +172,7 @@ export const ConditionEditor = ({ when, sources, topics, language, onApply, onCa
                 <M3Button variant="text" onClick={onCancel}>
                     {t('registration.action.cancel')}
                 </M3Button>
-                {when && (
+                {when && allowAlways && (
                     <M3Button variant="text" onClick={() => onApply(undefined)}>
                         {t('registration.condition.clear')}
                     </M3Button>

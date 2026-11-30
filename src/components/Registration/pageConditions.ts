@@ -92,3 +92,30 @@ export const withoutStaleChoices = (journey: Journey, pages: JourneyPage[]): Jou
             .filter((rule) => (rule.kind === 'answer' ? rule.optionIds.length > 0 : rule.topicIds.length > 0));
         return rules.length > 0 ? { ...page, when: { ...page.when, rules } } : { ...page, when: undefined };
     });
+
+/** While its condition holds, the registration offers only these centres (ADR-039). */
+export interface AgencyRule {
+    id: string;
+    when: PageCondition;
+    agencyIds: number[];
+}
+
+/** What a routing rule may read: what the pages ask before the centre is chosen. */
+export const agencyRuleSources = (journey: Journey, pages: JourneyPage[]): ConditionSource[] => {
+    const byId = stepById(journey);
+    const ordered = pages.flatMap((page) => page.stepIds).map((id) => byId.get(id));
+    const agencyAt = ordered.findIndex((step) => step?.core === 'agency');
+    return (agencyAt < 0 ? ordered : ordered.slice(0, agencyAt))
+        .filter((step): step is JourneyStep => step !== undefined)
+        .flatMap(sourcesOf);
+};
+
+export const agencyRulesValid = (journey: Journey, pages: JourneyPage[]) => {
+    const sources = agencyRuleSources(journey, pages);
+    return (journey.agencyRules ?? []).every(
+        (rule) =>
+            rule.agencyIds.length > 0 &&
+            rule.when.rules.length > 0 &&
+            rule.when.rules.every((condition) => sources.some((source) => sameSource(source, condition))),
+    );
+};

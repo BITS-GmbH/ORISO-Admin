@@ -5072,5 +5072,17 @@
     "registration.condition.source.question": "Frage",
     "registration.condition.rule.topic": "das Thema {{values}} ist",
     "registration.condition.rule.topics": "{{values}} angekreuzt ist",
-    "registration.condition.rule.answer": "bei „{{question}}“ {{values}} gewählt ist"
+    "registration.condition.rule.answer": "bei „{{question}}“ {{values}} gewählt ist",
+    "registration.flow.newPage": "Neue Seite",
+    "registration.flow.emptyPage": "noch leer, Bausteine unter „Seiten“ hinzufügen",
+    "registration.flow.insertBranch": "Seite mit Bedingung einfügen",
+    "registration.routing.title": "Beratungsstellen nach Antworten eingrenzen",
+    "registration.routing.intro": "Passt die Bedingung, bietet die Registrierung nur diese Beratungsstellen an. Mehrere passende Regeln grenzen gemeinsam ein. Ist in der Nähe keine davon, sieht die Person alle Beratungsstellen in der Nähe.",
+    "registration.routing.help": "Die Regel greift, wenn die Antworten vor der Wahl der Beratungsstelle passen.",
+    "registration.routing.agencies": "Nur diese Beratungsstellen anbieten",
+    "registration.routing.addAgency": "Beratungsstelle hinzufügen",
+    "registration.routing.only": "Dann nur: {{agencies}}",
+    "registration.routing.add": "Regel hinzufügen",
+    "registration.routing.edit": "Regel bearbeiten",
+    "registration.routing.remove": "Regel entfernen"
 }

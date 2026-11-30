@@ -1,3 +1,4 @@
+import type { PageCondition } from './pageConditions';
 import {
     addonChoices,
     assignRegistrationTopic,
@@ -110,18 +111,39 @@ const withShortIds = (journey: Journey, copyId: string): Journey => {
         flight: journey.phases.flight.map(step),
         arrival: journey.phases.arrival.map(step),
     };
+    // A condition of the copy reads the copy's steps and questions, issued just above.
+    const copiedCondition = (when: PageCondition): PageCondition => ({
+        ...when,
+        rules: when.rules.map((rule) =>
+            rule.kind === 'answer'
+                ? {
+                      ...rule,
+                      stepId: fresh.get(`${copyId}:${rule.stepId}`) ?? rule.stepId,
+                      questionId: fresh.get(`${copyId}:${rule.questionId}`) ?? rule.questionId,
+                  }
+                : rule,
+        ),
+    });
     const pages = journey.pages?.map((page) => ({
         ...page,
         id: short(page.id, 'page'),
         stepIds: page.stepIds.map((stepId) => fresh.get(stepId) ?? stepId),
+        when: page.when && copiedCondition(page.when),
     }));
-    return { ...journey, phases, pages };
+    const agencyRules = journey.agencyRules?.map((rule) => ({
+        ...rule,
+        id: nextId('rule'),
+        when: copiedCondition(rule.when),
+    }));
+    return { ...journey, phases, pages, ...(agencyRules ? { agencyRules } : {}) };
 };
 
 export const createProcess = (journeys: Journey[], sourceId: string, id: string, name: string): Journey[] => {
     const source = findProcess(journeys, sourceId);
     const copy = source && duplicateJourney(journeys, sourceId, id, name);
-    return copy ? [...journeys, withShortIds({ ...copy, pages: pagesForCopy(source, id) }, id)] : journeys;
+    return copy
+        ? [...journeys, withShortIds({ ...copy, pages: pagesForCopy(source, id), agencyRules: source.agencyRules }, id)]
+        : journeys;
 };
 
 export const deleteProcess = (journeys: Journey[], id: string): Journey[] => {

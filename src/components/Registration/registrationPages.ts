@@ -9,7 +9,13 @@ import {
     type NewStep,
 } from '../Journeys/journey';
 import type { LangMap } from '../ConversationModules/conversationModule';
-import { conditionsValid, withoutStaleChoices, type PageCondition } from './pageConditions';
+import {
+    agencyRulesValid,
+    conditionsValid,
+    withoutStaleChoices,
+    type AgencyRule,
+    type PageCondition,
+} from './pageConditions';
 
 /**
  * The check-in as pages of blocks. Pages are stored beside Frank's steps; the order of the
@@ -136,7 +142,9 @@ export const withPages = (journey: Journey, pages: JourneyPage[]): PageResult =>
         const elsewhere = pages.slice(0, -1).some((page) => page.stepIds.some((id) => accountIds.includes(id)));
         if (!onLast || elsewhere) return { ok: false, reason: 'accountLast' };
     }
-    if (!conditionsValid(journey, pages)) return { ok: false, reason: 'condition' };
+    if (!conditionsValid(journey, pages) || !agencyRulesValid(journey, pages)) {
+        return { ok: false, reason: 'condition' };
+    }
     return { ok: true, journey: { ...journey, pages, phases: { ...journey.phases, departure: ordered } } };
 };
 
@@ -196,6 +204,10 @@ export const addPage = (journey: Journey, id: string, title: LangMap, afterPageI
         next.splice(at > 0 ? at : pages.length, 0, { id, title, stepIds: [] });
         return next;
     });
+
+/** Sets the rules that narrow the centres by answers. */
+export const setAgencyRules = (journey: Journey, agencyRules: AgencyRule[]): PageResult =>
+    withPages({ ...journey, agencyRules }, pagesOf(journey));
 
 /** Sets when a page shows; `undefined` shows it always. */
 export const setPageCondition = (journey: Journey, pageId: string, when: PageCondition | undefined): PageResult =>
