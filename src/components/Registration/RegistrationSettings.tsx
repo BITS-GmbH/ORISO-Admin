@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Add from '@mui/icons-material/Add';
 import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
+import ContentCopyOutlined from '@mui/icons-material/ContentCopyOutlined';
 import DeleteOutline from '@mui/icons-material/DeleteOutlineOutlined';
 import EditOutlined from '@mui/icons-material/EditOutlined';
 import LinkOutlined from '@mui/icons-material/LinkOutlined';
 import TranslateOutlined from '@mui/icons-material/TranslateOutlined';
 import Spinner from '../Spinner/Spinner';
+import { appURL } from '../../appConfig';
+import { snackbar } from '../Snackbar';
 import { Card } from '../Card';
 import { M3Button } from '../M3Button';
 import { IconButton } from '../IconButton';
@@ -94,6 +97,12 @@ const FlowEditor = ({
     const dirty = JSON.stringify(oneFlow(draft)) !== JSON.stringify(journeys);
     const setFlow = (next: Journey) => setDraft(replaceJourney(draft, next));
     const links = linksOfMail(draft);
+    const linkUrl = (link: JourneyLink) => `${appURL.replace(/\/$/, '')}${linkPath(link, allLinksOf(draft))}`;
+    const copyLink = (link: JourneyLink) =>
+        navigator.clipboard
+            .writeText(linkUrl(link))
+            .then(() => snackbar.success({ message: t('registration.links.copied') }))
+            .catch(() => snackbar.error({ message: t('registration.links.copyFailed') }));
     const hints = registrationHints(flow);
     const saveNow = (next: Journey[]) => onSave(oneFlow(next), base);
 
@@ -221,9 +230,9 @@ const FlowEditor = ({
                                 <li key={link.id} className={styles.row} data-testid={`registration-link-${link.id}`}>
                                     <span className={styles.rowText}>
                                         <strong>{link.name || t('registration.link.unnamed')}</strong>
+                                        <span className={styles.linkUrl}>{linkUrl(link)}</span>
                                         <span className={styles.help}>
                                             {[
-                                                linkPath(link, allLinksOf(draft)),
                                                 link.agencyName ?? t('registration.link.anyAgency'),
                                                 link.topicIds.length > 0
                                                     ? topicNames(topics, link.topicIds).join(', ')
@@ -231,6 +240,12 @@ const FlowEditor = ({
                                             ].join(', ')}
                                         </span>
                                     </span>
+                                    <IconButton
+                                        icon={<ContentCopyOutlined />}
+                                        size={40}
+                                        ariaLabel={t('registration.links.copy', { name: link.name })}
+                                        onClick={() => copyLink(link)}
+                                    />
                                     <IconButton
                                         icon={<EditOutlined />}
                                         size={40}

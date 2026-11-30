@@ -665,3 +665,9 @@ $error: var(--m3-error, #ba1a1a);
         vertical-align: -3px;
     }
 }
+
+.linkUrl {
+    overflow-wrap: anywhere;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.875rem;
+}
