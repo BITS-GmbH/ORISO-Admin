@@ -251,6 +251,13 @@ export const FlowCanvas = ({
                                 <button
                                     type="button"
                                     className={styles.flowCondition}
+                                    title={conditionText(
+                                        page.when,
+                                        conditionSources(journey, pages, page.id),
+                                        topics,
+                                        language,
+                                        t,
+                                    )}
                                     onClick={() => setConditionFor(page.id)}
                                 >
                                     <CallSplit aria-hidden />

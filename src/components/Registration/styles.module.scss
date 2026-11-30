@@ -651,3 +651,17 @@ $error: var(--m3-error, #ba1a1a);
         display: none;
     }
 }
+
+.canvasNode .flowCondition {
+    display: -webkit-box;
+    overflow: hidden;
+    border-radius: 12px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-height: 1.35;
+
+    svg {
+        margin-right: 4px;
+        vertical-align: -3px;
+    }
+}
