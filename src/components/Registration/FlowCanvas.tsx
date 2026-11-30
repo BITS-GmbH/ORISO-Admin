@@ -8,6 +8,7 @@ import EditOutlined from '@mui/icons-material/EditOutlined';
 import KeyboardArrowDown from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUp from '@mui/icons-material/KeyboardArrowUp';
 import LockOutlined from '@mui/icons-material/LockOutlined';
+import PinDropOutlined from '@mui/icons-material/PinDropOutlined';
 import type { TFunction } from 'i18next';
 import { M3Button } from '../M3Button';
 import { IconButton } from '../IconButton';
@@ -32,6 +33,7 @@ import { conditionText } from './conditionText';
 import { ConditionEditor } from './ConditionEditor';
 import { PageBuilder } from './PageBuilder';
 import { AgencyRules, type AgencyChoice } from './AgencyRules';
+import { STATS_POSTCODE_NODE, type LinkView } from './linkView';
 import styles from './styles.module.scss';
 
 const blockName = (step: JourneyStep, language: string, t: TFunction) =>
@@ -142,7 +144,16 @@ interface FlowCanvasProps {
     onSelectPage: (index: number) => void;
     onChange: (journey: Journey) => void;
     onEditing: (editing: boolean) => void;
+    /** Shows the way through for one link: pages it skips greyed out, the page it adds drawn in. */
+    linkView?: LinkView;
 }
+
+const withStatsPostcodeNode = (pages: JourneyPage[], view?: LinkView): JourneyPage[] => {
+    if (!view?.addsStatsPostcode) return pages;
+    const node: JourneyPage = { id: STATS_POSTCODE_NODE, title: {}, stepIds: [] };
+    const at = pages.findIndex((page) => page.id === view.statsPostcodeBefore);
+    return at < 0 ? [...pages, node] : [...pages.slice(0, at), node, ...pages.slice(at)];
+};
 
 /**
  * The registration as a canvas: one box per page with what it asks, arrows for the way through,
@@ -158,14 +169,17 @@ export const FlowCanvas = ({
     onSelectPage,
     onChange,
     onEditing,
+    linkView,
 }: FlowCanvasProps) => {
     const { t } = useTranslation();
     const [refusal, setRefusal] = useState<PageRefusal>();
     const [openPage, setOpenPage] = useState<string>();
     const [conditionFor, setConditionFor] = useState<string>();
     const pages = pagesOf(journey);
-    const edges = flowEdges(pages);
-    const { root, lines } = useLines(edges, [journey, language, openPage]);
+    const drawn = withStatsPostcodeNode(pages, linkView);
+    const rowOf = (page: JourneyPage) => drawn.indexOf(page) + 1;
+    const edges = flowEdges(drawn);
+    const { root, lines } = useLines(edges, [journey, language, openPage, linkView]);
 
     const apply = (result: PageResult) => {
         if (result.ok === false) {
@@ -229,7 +243,25 @@ export const FlowCanvas = ({
                         </g>
                     ))}
                 </svg>
+                {linkView?.addsStatsPostcode && (
+                    <div
+                        data-node={STATS_POSTCODE_NODE}
+                        data-testid="registration-canvas-stats-postcode"
+                        className={classNames(styles.canvasNode, styles.canvasNodeAdded)}
+                        style={{
+                            gridRow: drawn.findIndex((page) => page.id === STATS_POSTCODE_NODE) + 1,
+                            gridColumn: 1,
+                        }}
+                    >
+                        <span className={styles.canvasNodeHead}>
+                            <PinDropOutlined aria-hidden />
+                            <strong>{t('registration.linkView.statsPage')}</strong>
+                        </span>
+                        <p className={styles.help}>{t('registration.linkView.statsPageHelp')}</p>
+                    </div>
+                )}
                 {pages.map((page, index) => {
+                    const skipped = linkView?.skippedPages.has(page.id) ?? false;
                     const steps = stepsOfPage(journey, page);
                     const fixed = mustShow(journey, page);
                     const name = pageName(page, index);
@@ -243,8 +275,9 @@ export const FlowCanvas = ({
                             className={classNames(styles.canvasNode, {
                                 [styles.canvasNodeBranch]: Boolean(page.when),
                                 [styles.canvasNodeSelected]: selected,
+                                [styles.canvasNodeSkipped]: skipped,
                             })}
-                            style={{ gridRow: index + 1, gridColumn: page.when ? 2 : 1 }}
+                            style={{ gridRow: rowOf(page), gridColumn: page.when ? 2 : 1 }}
                             onClickCapture={() => !selected && onSelectPage(index)}
                         >
                             {page.when && (
@@ -274,10 +307,18 @@ export const FlowCanvas = ({
                                 {fixed && <LockOutlined aria-hidden />}
                                 <strong>{name}</strong>
                             </button>
+                            {skipped && <p className={styles.help}>{t('registration.linkView.skipped')}</p>}
                             <ul className={styles.canvasBlocks}>
                                 {steps.length === 0 && <li>{t('registration.page.empty')}</li>}
                                 {steps.map((step) => (
-                                    <li key={step.id}>{blockName(step, language, t)}</li>
+                                    <li
+                                        key={step.id}
+                                        className={classNames({
+                                            [styles.canvasBlockDropped]: linkView?.droppedSteps.has(step.id),
+                                        })}
+                                    >
+                                        {blockName(step, language, t)}
+                                    </li>
                                 ))}
                             </ul>
                             <div className={styles.canvasNodeActions}>

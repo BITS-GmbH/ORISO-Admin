@@ -12,6 +12,7 @@ import { appURL } from '../../appConfig';
 import { snackbar } from '../Snackbar';
 import { Card } from '../Card';
 import { M3Button } from '../M3Button';
+import { M3Select } from '../M3Select';
 import { IconButton } from '../IconButton';
 import { Modal } from '../Modal';
 import { allLinksOf, linkPath, type Journey, type JourneyLink, type JourneyTopic } from '../Journeys/journey';
@@ -39,6 +40,7 @@ import { PagePreview, type PreviewDevice } from './PagePreview';
 import { LinkDialog } from './LinkDialog';
 import type { AgencyChoice } from './AgencyRules';
 import { useRegistration } from './useRegistration';
+import { linkView } from './linkView';
 import styles from './styles.module.scss';
 
 interface FlowEditorProps {
@@ -92,6 +94,7 @@ const FlowEditor = ({
     const [editing, setEditing] = useState(false);
     const [openLink, setOpenLink] = useState<OpenLink>();
     const [removing, setRemoving] = useState<JourneyLink>();
+    const [viewedLinkId, setViewedLinkId] = useState('');
     const flow = findProcess(draft, flowId) as Journey;
     const complete = completeLanguages(flow);
     const dirty = JSON.stringify(oneFlow(draft)) !== JSON.stringify(journeys);
@@ -103,6 +106,7 @@ const FlowEditor = ({
             .writeText(linkUrl(link))
             .then(() => snackbar.success({ message: t('registration.links.copied') }))
             .catch(() => snackbar.error({ message: t('registration.links.copyFailed') }));
+    const viewedLink = links.find((link) => link.id === viewedLinkId);
     const hints = registrationHints(flow);
     const saveNow = (next: Journey[]) => onSave(oneFlow(next), base);
 
@@ -179,7 +183,42 @@ const FlowEditor = ({
                                     <p>{t(translationError)}</p>
                                 </div>
                             )}
+                            {links.length > 0 && (
+                                <div className={styles.linkViewBar}>
+                                    <M3Select<string>
+                                        aria-label={t('registration.linkView.label')}
+                                        value={viewedLink?.id ?? ''}
+                                        options={[
+                                            { value: '', label: t('registration.linkView.registration') },
+                                            ...links.map((link) => ({
+                                                value: link.id,
+                                                label: t('registration.linkView.link', {
+                                                    name: link.name || t('registration.link.unnamed'),
+                                                }),
+                                            })),
+                                        ]}
+                                        onChange={setViewedLinkId}
+                                    />
+                                    {viewedLink && (
+                                        <span className={styles.help} data-testid="registration-link-view-summary">
+                                            {[
+                                                viewedLink.topicIds.length === 1
+                                                    ? t('registration.linkView.topicFixed', {
+                                                          topic: topicNames(topics, viewedLink.topicIds)[0],
+                                                      })
+                                                    : t('registration.linkView.topicChosen'),
+                                                viewedLink.agencyName
+                                                    ? t('registration.linkView.centreFixed', {
+                                                          centre: viewedLink.agencyName,
+                                                      })
+                                                    : t('registration.linkView.centreChosen'),
+                                            ].join(' ')}
+                                        </span>
+                                    )}
+                                </div>
+                            )}
                             <FlowCanvas
+                                linkView={viewedLink ? linkView(flow, viewedLink) : undefined}
                                 language={language}
                                 journey={flow}
                                 topics={activeTopics}

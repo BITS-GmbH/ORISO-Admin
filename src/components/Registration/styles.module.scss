@@ -671,3 +671,22 @@ $error: var(--m3-error, #ba1a1a);
     font-family: var(--font-mono, monospace);
     font-size: 0.875rem;
 }
+
+.canvasNodeSkipped {
+    opacity: 0.45;
+}
+
+.canvasNodeAdded {
+    border-style: dashed;
+}
+
+.canvasBlockDropped {
+    text-decoration: line-through;
+}
+
+.linkViewBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+}
