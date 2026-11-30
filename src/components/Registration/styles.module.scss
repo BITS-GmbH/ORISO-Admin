@@ -590,8 +590,8 @@ $error: var(--m3-error, #ba1a1a);
 }
 
 .canvasNodeSelected {
-    outline: 2px solid var(--m3-primary, #a5000a);
-    outline-offset: 2px;
+    border-color: var(--m3-primary, #a5000a);
+    box-shadow: 0 0 0 1px var(--m3-primary, #a5000a);
 }
 
 .canvasNodeHead {

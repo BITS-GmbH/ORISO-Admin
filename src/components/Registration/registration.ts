@@ -17,7 +17,7 @@ import {
     type NewStep,
 } from '../Journeys/journey';
 import { nextId } from '../Journeys/ids';
-import { pagesForCopy } from './registrationPages';
+import { copiedIdsOf, pagesForCopy } from './registrationPages';
 
 /**
  * The registration view over Frank's journeys (ADR-036 part E). A process ("Ablauf") is the
@@ -92,7 +92,7 @@ export const saveLink = (journeys: Journey[], link: JourneyLink, processId: stri
  * A copy names its parts `<copy id>:<old id>`, which can outgrow the 64 characters the server
  * allows for an id. Fresh draft ids keep every reference intact and short.
  */
-const withShortIds = (journey: Journey, copyId: string): Journey => {
+const withShortIds = (journey: Journey, copyId: string, copiedIds: Map<string, string>): Journey => {
     const fresh = new Map<string, string>();
     const short = (old: string, kind: string) => {
         if (!old.startsWith(`${copyId}:`)) return old;
@@ -118,8 +118,8 @@ const withShortIds = (journey: Journey, copyId: string): Journey => {
             rule.kind === 'answer'
                 ? {
                       ...rule,
-                      stepId: fresh.get(`${copyId}:${rule.stepId}`) ?? rule.stepId,
-                      questionId: fresh.get(`${copyId}:${rule.questionId}`) ?? rule.questionId,
+                      stepId: fresh.get(copiedIds.get(rule.stepId) ?? '') ?? rule.stepId,
+                      questionId: fresh.get(copiedIds.get(rule.questionId) ?? '') ?? rule.questionId,
                   }
                 : rule,
         ),
@@ -142,7 +142,18 @@ export const createProcess = (journeys: Journey[], sourceId: string, id: string,
     const source = findProcess(journeys, sourceId);
     const copy = source && duplicateJourney(journeys, sourceId, id, name);
     return copy
-        ? [...journeys, withShortIds({ ...copy, pages: pagesForCopy(source, id), agencyRules: source.agencyRules }, id)]
+        ? [
+              ...journeys,
+              withShortIds(
+                  {
+                      ...copy,
+                      pages: pagesForCopy(source, id, copiedIdsOf(source, copy)),
+                      agencyRules: source.agencyRules,
+                  },
+                  id,
+                  copiedIdsOf(source, copy),
+              ),
+          ]
         : journeys;
 };
 

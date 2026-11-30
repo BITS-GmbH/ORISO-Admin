@@ -329,9 +329,26 @@ export const removeBlock = (journey: Journey, stepId: string): PageResult => {
 };
 
 /** Pages of a copied journey point at the copy's step ids (see `duplicateJourney`). */
-export const pagesForCopy = (source: Journey, copyId: string): JourneyPage[] =>
+export const pagesForCopy = (source: Journey, copyId: string, copiedIds: Map<string, string>): JourneyPage[] =>
     pagesOf(source).map((page) => ({
         ...page,
         id: `${copyId}:${page.id}`,
-        stepIds: page.stepIds.map((stepId) => `${copyId}:${stepId}`),
+        stepIds: page.stepIds.map((stepId) => copiedIds.get(stepId) ?? stepId),
     }));
+
+/** Which id of the copy stands for which of the source: a copy keeps steps and questions in order. */
+export const copiedIdsOf = (source: Journey, copy: Journey): Map<string, string> => {
+    const ids = new Map<string, string>();
+    (Object.keys(source.phases) as (keyof Journey['phases'])[]).forEach((phase) =>
+        source.phases[phase].forEach((step, index) => {
+            const copied = copy.phases[phase][index];
+            if (!copied) return;
+            ids.set(step.id, copied.id);
+            step.questions?.forEach((question, at) => {
+                const copiedQuestion = copied.questions?.[at];
+                if (copiedQuestion) ids.set(question.id, copiedQuestion.id);
+            });
+        }),
+    );
+    return ids;
+};
