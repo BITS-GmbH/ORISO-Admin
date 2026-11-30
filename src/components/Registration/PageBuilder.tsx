@@ -1,10 +1,8 @@
 import { useMemo, useState, type DragEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
-import Add from '@mui/icons-material/Add';
 import ArrowDownward from '@mui/icons-material/ArrowDownward';
 import ArrowUpward from '@mui/icons-material/ArrowUpward';
-import CallSplit from '@mui/icons-material/CallSplit';
 import DeleteOutline from '@mui/icons-material/DeleteOutlineOutlined';
 import DragIndicator from '@mui/icons-material/DragIndicator';
 import EditOutlined from '@mui/icons-material/EditOutlined';
@@ -22,19 +20,13 @@ import {
     type Journey,
     type JourneyPage,
     type JourneyStep,
-    type JourneyTopic,
     type NewStep,
 } from '../Journeys/journey';
-import { conditionSources, mustShow, type PageCondition } from './pageConditions';
-import { ConditionEditor } from './ConditionEditor';
-import { AgencyRules, type AgencyChoice } from './AgencyRules';
-import { conditionText } from './conditionText';
 import { nextId } from '../Journeys/ids';
 import { stepTitle } from '../Journeys/stepText';
 import { addableSteps } from './registration';
 import {
     addBlock,
-    addPage,
     canNudge,
     isAccountPage,
     isTopicPage,
@@ -45,7 +37,6 @@ import {
     removeBlock,
     removePage,
     renamePage,
-    setPageCondition,
     stepsOfPage,
     type PageRefusal,
     type PageResult,
@@ -84,29 +75,27 @@ const newStepKey = (draft: NewStep) => {
 
 interface PageBuilderProps {
     journey: Journey;
-    topics: JourneyTopic[];
-    agencies: AgencyChoice[];
     onChange: (journey: Journey) => void;
     onSelectPage: (index: number) => void;
     selectedPage: number;
     onEditing: (editing: boolean) => void;
     language: string;
+    /** The page to edit: the canvas opens one page at a time. */
+    onlyPageId: string;
 }
 
 export const PageBuilder = ({
     journey,
-    topics,
-    agencies,
     onChange,
     onSelectPage,
     selectedPage,
     onEditing,
     language,
+    onlyPageId,
 }: PageBuilderProps) => {
     const { t } = useTranslation();
     const [editing, setEditingState] = useState<string>();
     const [refusal, setRefusal] = useState<PageRefusal>();
-    const [conditionFor, setConditionFor] = useState<string>();
     const [dragged, setDragged] = useState<string>();
     const [dropAt, setDropAt] = useState<{ pageId: string; index: number }>();
     const pages = pagesOf(journey);
@@ -149,51 +138,6 @@ export const PageBuilder = ({
         }
         setDragged(undefined);
         setDropAt(undefined);
-    };
-
-    const insertAfter = (pageId: string, pageIndex: number, conditional: boolean) => {
-        const id = nextId('page');
-        const title = conditional ? { [language]: t('registration.flow.newPage') } : {};
-        if (apply(addPage(journey, id, title, pageId))) {
-            onSelectPage(pageIndex + 1);
-            if (conditional) setConditionFor(id);
-        }
-    };
-
-    /** The connector above a page: its condition, which the person must meet to see it. */
-    const conditionBar = (page: JourneyPage) => {
-        if (mustShow(journey, page)) return null;
-        const sources = conditionSources(journey, pages, page.id);
-        if (conditionFor === page.id) {
-            return (
-                <ConditionEditor
-                    when={page.when}
-                    sources={sources}
-                    topics={topics}
-                    language={language}
-                    onApply={(when: PageCondition | undefined) => {
-                        if (apply(setPageCondition(journey, page.id, when))) setConditionFor(undefined);
-                    }}
-                    onCancel={() => setConditionFor(undefined)}
-                />
-            );
-        }
-        return page.when ? (
-            <button
-                type="button"
-                className={styles.flowCondition}
-                onClick={() => setConditionFor(page.id)}
-                aria-label={t('registration.condition.edit')}
-            >
-                <CallSplit aria-hidden />
-                {conditionText(page.when, sources, topics, language, t)}
-                <EditOutlined aria-hidden className={styles.flowConditionEdit} />
-            </button>
-        ) : (
-            <button type="button" className={styles.pageFlowEdit} onClick={() => setConditionFor(page.id)}>
-                {t('registration.condition.add')}
-            </button>
-        );
     };
 
     const pageSection = (page: JourneyPage, pageIndex: number) => {
@@ -473,38 +417,18 @@ export const PageBuilder = ({
         );
     };
 
+    const refusalNotice = refusal && (
+        <div className={styles.warning} role="alert">
+            <p>{t(`registration.refusal.${refusal}`)}</p>
+        </div>
+    );
+
+    const pageIndex = pages.findIndex((page) => page.id === onlyPageId);
+    if (pageIndex < 0) return null;
     return (
         <div className={styles.builder}>
-            {refusal && (
-                <div className={styles.warning} role="alert">
-                    <p>{t(`registration.refusal.${refusal}`)}</p>
-                </div>
-            )}
-            <ol className={styles.flowList} aria-label={t('registration.flow.pagesTitle')}>
-                {pages.map((page, pageIndex) => (
-                    <li
-                        key={page.id}
-                        className={classNames(styles.flowItem, { [styles.flowItemBranch]: Boolean(page.when) })}
-                        data-testid={`registration-flow-item-${pageIndex + 1}`}
-                    >
-                        {conditionBar(page)}
-                        {pageSection(page, pageIndex)}
-                        {!isAccountPage(journey, page) && (
-                            <div className={styles.flowInsert}>
-                                <button type="button" onClick={() => insertAfter(page.id, pageIndex, false)}>
-                                    <Add aria-hidden />
-                                    {t('registration.flow.insertPage')}
-                                </button>
-                                <button type="button" onClick={() => insertAfter(page.id, pageIndex, true)}>
-                                    <CallSplit aria-hidden />
-                                    {t('registration.flow.insertBranch')}
-                                </button>
-                            </div>
-                        )}
-                    </li>
-                ))}
-            </ol>
-            <AgencyRules journey={journey} topics={topics} agencies={agencies} language={language} onChange={apply} />
+            {refusalNotice}
+            {pageSection(pages[pageIndex], pageIndex)}
         </div>
     );
 };

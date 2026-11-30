@@ -5081,7 +5081,12 @@
     "registration.routing.edit": "Edit rule",
     "registration.routing.remove": "Remove rule",
     "registration.flow.title": "Registration",
-    "registration.flow.intro": "The registration as a flow: page by page from top to bottom. A page with a condition branches off to the side and only appears when the answers before it match; otherwise the line goes on. The registration covers all topics; your own links lead into it with a topic or a counselling centre.",
+    "registration.flow.intro": "The registration as a flow: each box is a page, the arrows show the way. A branch goes off to the side and only appears when the answers before it match; otherwise the way goes straight on. Open a page to edit what it asks.",
     "registration.flow.pagesTitle": "Pages of the registration",
-    "registration.flow.insertPage": "Insert page"
+    "registration.flow.insertPage": "Insert page",
+    "registration.flow.openPage": "Open page",
+    "registration.flow.newBranch": "New branch",
+    "registration.flow.otherwise": "otherwise",
+    "registration.flow.done": "Done",
+    "registration.flow.conditionTitle": "When is “{{name}}” shown?"
 }

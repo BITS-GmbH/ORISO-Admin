@@ -5081,7 +5081,12 @@
     "registration.routing.edit": "Regel bearbeiten",
     "registration.routing.remove": "Regel entfernen",
     "registration.flow.title": "Registrierung",
-    "registration.flow.intro": "Die Registrierung als Ablauf: Seite für Seite von oben nach unten. Eine Seite mit Bedingung zweigt seitlich ab und erscheint nur, wenn die Antworten davor passen; sonst geht es auf der Linie weiter. Die Registrierung gilt für alle Themen; eigene Links führen mit einem Thema oder einer Beratungsstelle hinein.",
+    "registration.flow.intro": "Die Registrierung als Ablauf: Jede Box ist eine Seite, die Pfeile zeigen den Weg. Eine Verzweigung zweigt seitlich ab und erscheint nur, wenn die Antworten davor passen; sonst geht es geradeaus weiter. Öffnen Sie eine Seite, um ihre Inhalte zu bearbeiten.",
     "registration.flow.pagesTitle": "Seiten der Registrierung",
-    "registration.flow.insertPage": "Seite einfügen"
+    "registration.flow.insertPage": "Seite einfügen",
+    "registration.flow.openPage": "Seite öffnen",
+    "registration.flow.newBranch": "Neue Verzweigung",
+    "registration.flow.otherwise": "sonst",
+    "registration.flow.done": "Fertig",
+    "registration.flow.conditionTitle": "Wann wird „{{name}}“ gezeigt?"
 }

@@ -30,7 +30,7 @@ import {
     topicNames,
 } from './registration';
 import { completeLanguages, translateProcess } from './processTranslation';
-import { PageBuilder } from './PageBuilder';
+import { FlowCanvas } from './FlowCanvas';
 import { PagePreview, type PreviewDevice } from './PagePreview';
 import { LinkDialog } from './LinkDialog';
 import type { AgencyChoice } from './AgencyRules';
@@ -168,7 +168,7 @@ const FlowEditor = ({
                                     <p>{t(translationError)}</p>
                                 </div>
                             )}
-                            <PageBuilder
+                            <FlowCanvas
                                 language={language}
                                 journey={flow}
                                 topics={activeTopics}
