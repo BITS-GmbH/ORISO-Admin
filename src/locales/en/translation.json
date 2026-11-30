@@ -5168,6 +5168,5 @@
     "registration.agencyList.scopeWithoutPostcode": "Only centres without a postcode (nationwide, online)",
     "registration.agencyList.autoSelectSingle": "With exactly one centre, choose it at once",
     "registration.hint.noCentre": "No block fixes a counselling centre. Registering then only works through a centre's own link.",
-    "registration.hint.finderAndList": "“Find a counselling centre” and “List of counselling centres” are both in the registration; the person then chooses twice.",
-    "registration.hint.noStatsPostcode": "Without “Postcode (statistics)”, a centre's own link asks the postcode with a standard page (“Where do you live? Your counselling centre stays …”)."
+    "registration.hint.finderAndList": "“Find a counselling centre” and “List of counselling centres” are both in the registration; the person then chooses twice."
 }

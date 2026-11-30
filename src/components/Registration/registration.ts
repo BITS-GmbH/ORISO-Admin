@@ -238,7 +238,7 @@ export const withFinder = (journey: Journey): Journey => {
     };
 };
 
-export type RegistrationHint = 'noCentre' | 'finderAndList' | 'noStatsPostcode';
+export type RegistrationHint = 'noCentre' | 'finderAndList';
 
 /** What the registration may lack, said when it is saved; none of it refuses the save. */
 export const registrationHints = (journey: Journey): RegistrationHint[] => {
@@ -246,7 +246,6 @@ export const registrationHints = (journey: Journey): RegistrationHint[] => {
     const hints: RegistrationHint[] = [];
     if (!has('agency') && !has('agencyList')) hints.push('noCentre');
     if (has('agency') && has('agencyList')) hints.push('finderAndList');
-    if (!has('postcodeStats')) hints.push('noStatsPostcode');
     return hints;
 };
 

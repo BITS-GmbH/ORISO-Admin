@@ -172,7 +172,7 @@ describe('saving a moved topic', () => {
 
     it('says what the registration lacks without refusing it', () => {
         const process = withFinder(defaultProcessOf(shipped())!);
-        expect(registrationHints(process)).toEqual(['noStatsPostcode']);
+        expect(registrationHints(process)).toEqual([]);
         const listOnly = {
             ...process,
             phases: {
@@ -180,6 +180,6 @@ describe('saving a moved topic', () => {
                 departure: process.phases.departure.filter((step) => step.core !== 'agency'),
             },
         };
-        expect(registrationHints(listOnly)).toEqual(['noCentre', 'noStatsPostcode']);
+        expect(registrationHints(listOnly)).toEqual(['noCentre']);
     });
 });
