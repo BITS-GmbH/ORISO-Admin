@@ -209,3 +209,29 @@ export const runEveryTopic = (journeys: Journey[], processId: string, topicIds: 
         routes: { ...(findProcess(released, processId) as Journey).routes, registration: [...topicIds] },
     });
 };
+
+/**
+ * The registration is one flowchart (ADR-039): `flowId` runs every offered topic and holds every
+ * link; other stored processes let go of theirs, so older data folds in on the next save.
+ */
+export const asOneFlow = (journeys: Journey[], flowId: string, topicIds: number[]): Journey[] => {
+    const flow = findProcess(journeys, flowId);
+    if (!flow) return journeys;
+    const others = processesOf(journeys).filter((journey) => journey.id !== flowId);
+    const ownLinks = new Set(flow.routes.links.map((link) => link.id));
+    const movedLinks = others.flatMap((journey) => journey.routes.links).filter((link) => !ownLinks.has(link.id));
+    const otherIds = new Set(others.map((journey) => journey.id));
+    const released = journeys.map((journey) =>
+        otherIds.has(journey.id) && (journey.routes.registration.length > 0 || journey.routes.links.length > 0)
+            ? { ...journey, routes: { registration: [], links: [] } }
+            : journey,
+    );
+    const sameTopics =
+        flow.routes.registration.length === topicIds.length &&
+        topicIds.every((id) => flow.routes.registration.includes(id));
+    if (sameTopics && movedLinks.length === 0) return released;
+    return replaceJourney(released, {
+        ...flow,
+        routes: { registration: [...topicIds], links: [...flow.routes.links, ...movedLinks] },
+    });
+};

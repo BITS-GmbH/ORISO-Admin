@@ -1,10 +1,8 @@
-import { useParams } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
+import routePathNames from '../../../appConfig';
 import { RegistrationSettings } from '../../../components/Registration/RegistrationSettings';
-import { RegistrationProcess } from '../../../components/Registration/RegistrationProcess';
 
 export const RegistrationSettingsPage = () => <RegistrationSettings />;
 
-export const RegistrationProcessPage = () => {
-    const { processId = '' } = useParams();
-    return <RegistrationProcess processId={processId} />;
-};
+/** The registration is one flowchart now; an old process address leads there. */
+export const RegistrationProcessPage = () => <Navigate to={`${routePathNames.themeSettings}/registration`} replace />;

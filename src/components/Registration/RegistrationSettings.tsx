@@ -1,119 +1,193 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
 import Add from '@mui/icons-material/Add';
 import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
 import DeleteOutline from '@mui/icons-material/DeleteOutlineOutlined';
 import EditOutlined from '@mui/icons-material/EditOutlined';
 import LinkOutlined from '@mui/icons-material/LinkOutlined';
+import TranslateOutlined from '@mui/icons-material/TranslateOutlined';
 import Spinner from '../Spinner/Spinner';
 import { Card } from '../Card';
 import { M3Button } from '../M3Button';
 import { IconButton } from '../IconButton';
 import { Modal } from '../Modal';
-import routePathNames from '../../appConfig';
-import { allLinksOf, linkPath, type Journey, type JourneyLink } from '../Journeys/journey';
+import { allLinksOf, linkPath, type Journey, type JourneyLink, type JourneyTopic } from '../Journeys/journey';
 import { nextId } from '../Journeys/ids';
 import type { JourneyStore } from '../Journeys/journeyStore';
+import type { JourneyBase } from '../Journeys/useJourneyWorkspace';
+import { LanguageRadioGroup } from '../Journeys/LanguageTabs';
+import { adminTranslator } from '../Journeys/journeyTranslation';
+import { getTranslationErrorKey } from '../Tenants/LegalSettings/utils/translationErrors';
+import { MODULE_LANGUAGES, MODULE_SOURCE_LANGUAGE } from '../ConversationModules/conversationModule';
 import {
-    createProcess,
+    asOneFlow,
     defaultProcessOf,
+    findProcess,
     linksOfMail,
-    processOfLink,
-    processOfTopic,
     removeLink,
+    replaceJourney,
     saveLink,
     topicNames,
 } from './registration';
+import { completeLanguages, translateProcess } from './processTranslation';
+import { PageBuilder } from './PageBuilder';
+import { PagePreview, type PreviewDevice } from './PagePreview';
 import { LinkDialog } from './LinkDialog';
-import { ProcessFlow } from './ProcessFlow';
-import { processLabel, useRegistration } from './useRegistration';
+import type { AgencyChoice } from './AgencyRules';
+import { useRegistration } from './useRegistration';
 import styles from './styles.module.scss';
 
-const processPath = (id: string) => `${routePathNames.themeSettings}/registration/${encodeURIComponent(id)}`;
+interface FlowEditorProps {
+    journeys: Journey[];
+    base: JourneyBase;
+    flowId: string;
+    topics: JourneyTopic[];
+    agencies: AgencyChoice[];
+    saving: boolean;
+    failure?: string;
+    onSave: (next: Journey[], base: JourneyBase) => Promise<boolean>;
+    onReload: () => void;
+    onDismissFailure: () => void;
+}
 
 interface OpenLink {
     link: JourneyLink;
-    processId: string;
     isNew: boolean;
 }
 
-export const RegistrationSettings = ({ store }: { store?: JourneyStore }) => {
+/**
+ * The registration as one flowchart of pages and the conditions between them (ADR-039), with the
+ * links that enter it. It runs every offered topic; topic choices branch inside it.
+ */
+const FlowEditor = ({
+    journeys,
+    base,
+    flowId,
+    topics,
+    agencies,
+    saving,
+    failure,
+    onSave,
+    onReload,
+    onDismissFailure,
+}: FlowEditorProps) => {
     const { t } = useTranslation();
-    const navigate = useNavigate();
-    const { status, topics, agencies, workspace, save } = useRegistration(store);
+    const activeTopics = topics.filter((topic) => topic.active !== false);
+    const oneFlow = (next: Journey[]) =>
+        asOneFlow(
+            next,
+            flowId,
+            activeTopics.map((topic) => topic.id),
+        );
+    const [draft, setDraft] = useState<Journey[]>(journeys);
+    const [selectedPage, setSelectedPage] = useState(0);
+    const [device, setDevice] = useState<PreviewDevice>('phone');
+    const [language, setLanguage] = useState<string>(MODULE_SOURCE_LANGUAGE);
+    const [translating, setTranslating] = useState(false);
+    const [translationError, setTranslationError] = useState<string>();
+    const [editing, setEditing] = useState(false);
     const [openLink, setOpenLink] = useState<OpenLink>();
     const [removing, setRemoving] = useState<JourneyLink>();
+    const flow = findProcess(draft, flowId) as Journey;
+    const complete = completeLanguages(flow);
+    const dirty = JSON.stringify(oneFlow(draft)) !== JSON.stringify(journeys);
+    const setFlow = (next: Journey) => setDraft(replaceJourney(draft, next));
+    const links = linksOfMail(draft);
+    const saveNow = (next: Journey[]) => onSave(oneFlow(next), base);
 
-    if (status === 'loading') return <Spinner />;
-    if (status !== 'ready') {
-        return (
-            <p className={styles.help} role="alert">
-                {t(status === 'forbidden' ? 'registration.noAccess' : 'registration.notLoaded')}
-            </p>
-        );
-    }
+    useEffect(() => {
+        if (!dirty) return undefined;
+        const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+        window.addEventListener('beforeunload', warn);
+        return () => window.removeEventListener('beforeunload', warn);
+    }, [dirty]);
 
-    const { journeys, base } = workspace;
-    const fallback = defaultProcessOf(journeys);
-    const links = linksOfMail(journeys);
-    const notOffered = topics.filter((topic) => topic.active !== false && !processOfTopic(journeys, topic.id));
-    const apply = (next: Journey[]) => save(next, base);
-
-    const addProcess = async () => {
-        if (!fallback) return;
-        const id = nextId('journey');
-        const result = await apply(createProcess(journeys, fallback.id, id, t('registration.process.newName')));
-        const before = new Set(journeys.map((journey) => journey.id));
-        const created = result.ok ? result.journeys?.find((journey) => !before.has(journey.id)) : undefined;
-        if (created) navigate(processPath(created.id));
-    };
-
-    const failure = workspace.failure && (
+    const failureNotice = failure && (
         <div className={styles.warning} role="alert" data-testid="registration-save-failure">
-            <p className={styles.noticeTitle}>{t(`registration.saveFailure.${workspace.failure}.title`)}</p>
-            <p>{t(`registration.saveFailure.${workspace.failure}.text`)}</p>
+            <p className={styles.noticeTitle}>{t(`registration.saveFailure.${failure}.title`)}</p>
+            <p>{t(`registration.saveFailure.${failure}.text`)}</p>
+            {failure === 'conflict' && (
+                <div>
+                    <M3Button variant="tonal" onClick={onReload}>
+                        {t('registration.saveFailure.conflict.reload')}
+                    </M3Button>
+                </div>
+            )}
         </div>
     );
 
     return (
-        <div className={styles.page}>
-            {workspace.failure && !openLink && (
-                <div className={styles.warning} role="alert" data-testid="registration-save-failure">
-                    <p className={styles.noticeTitle}>{t(`registration.saveFailure.${workspace.failure}.title`)}</p>
-                    <p>{t(`registration.saveFailure.${workspace.failure}.text`)}</p>
-                    {workspace.failure === 'conflict' && (
-                        <div>
-                            <M3Button variant="tonal" onClick={workspace.reload}>
-                                {t('registration.saveFailure.conflict.reload')}
-                            </M3Button>
-                        </div>
-                    )}
-                </div>
-            )}
-
+        <div className={styles.processPage}>
+            {!openLink && failureNotice}
             <Card
                 headerIcon={<AccountTreeOutlined />}
-                titleKey="registration.processes.title"
+                titleKey="registration.flow.title"
                 variant="dialog"
                 autoHeight
-                dataTestId="registration-processes"
-                footer={
-                    <M3Button variant="tonal" icon={<Add />} loading={workspace.saving} onClick={addProcess}>
-                        {t('registration.processes.add')}
-                    </M3Button>
-                }
+                dataTestId="registration-flow"
             >
                 <div className={styles.cardBody}>
-                    <p className={styles.help}>{t('registration.processes.intro')}</p>
-                    {notOffered.length > 0 && (
-                        <p className={styles.help} data-testid="registration-not-offered">
-                            {t('registration.processes.notOffered', {
-                                names: notOffered.map((topic) => topic.name).join(', '),
-                            })}
-                        </p>
-                    )}
-                    <ProcessFlow journeys={journeys} topics={topics} onOpen={(id) => navigate(processPath(id))} />
+                    <p className={styles.help}>{t('registration.flow.intro')}</p>
+                    <div className={device === 'desktop' ? styles.builderStacked : styles.builderLayout}>
+                        <section className={styles.cardBody} aria-label={t('registration.flow.pagesTitle')}>
+                            <div className={styles.languageBar}>
+                                <LanguageRadioGroup
+                                    label={t('registration.language.label')}
+                                    value={language}
+                                    onChange={setLanguage}
+                                    options={MODULE_LANGUAGES.map((code) => ({
+                                        language: code,
+                                        state: complete.includes(code)
+                                            ? t('registration.language.complete')
+                                            : t('registration.language.incomplete'),
+                                        mark: complete.includes(code) ? '✓' : undefined,
+                                    }))}
+                                />
+                                <M3Button
+                                    variant="tonal"
+                                    icon={<TranslateOutlined />}
+                                    loading={translating}
+                                    disabled={editing || complete.length === MODULE_LANGUAGES.length}
+                                    onClick={async () => {
+                                        setTranslationError(undefined);
+                                        setTranslating(true);
+                                        try {
+                                            setFlow(await translateProcess(flow, adminTranslator));
+                                        } catch (error) {
+                                            setTranslationError(getTranslationErrorKey(error));
+                                        } finally {
+                                            setTranslating(false);
+                                        }
+                                    }}
+                                >
+                                    {t('registration.language.translate')}
+                                </M3Button>
+                            </div>
+                            {translationError && (
+                                <div className={styles.warning} role="alert">
+                                    <p>{t(translationError)}</p>
+                                </div>
+                            )}
+                            <PageBuilder
+                                language={language}
+                                journey={flow}
+                                topics={activeTopics}
+                                agencies={agencies}
+                                onChange={setFlow}
+                                selectedPage={selectedPage}
+                                onSelectPage={setSelectedPage}
+                                onEditing={setEditing}
+                            />
+                        </section>
+                        <PagePreview
+                            journey={flow}
+                            pageIndex={selectedPage}
+                            onPageIndex={setSelectedPage}
+                            device={device}
+                            onDevice={setDevice}
+                            language={language}
+                        />
+                    </div>
                 </div>
             </Card>
 
@@ -127,14 +201,8 @@ export const RegistrationSettings = ({ store }: { store?: JourneyStore }) => {
                     <M3Button
                         variant="tonal"
                         icon={<Add />}
-                        disabled={!fallback}
                         onClick={() =>
-                            fallback &&
-                            setOpenLink({
-                                link: { id: nextId('link'), name: '', topicIds: [] },
-                                processId: fallback.id,
-                                isNew: true,
-                            })
+                            setOpenLink({ link: { id: nextId('link'), name: '', topicIds: [] }, isNew: true })
                         }
                     >
                         {t('registration.links.add')}
@@ -147,63 +215,73 @@ export const RegistrationSettings = ({ store }: { store?: JourneyStore }) => {
                         <p className={styles.help}>{t('registration.links.empty')}</p>
                     ) : (
                         <ul className={styles.rows}>
-                            {links.map((link) => {
-                                const process = processOfLink(journeys, link.id);
-                                const details = [
-                                    linkPath(link, allLinksOf(journeys)),
-                                    link.agencyName ?? t('registration.link.anyAgency'),
-                                    link.topicIds.length > 0
-                                        ? topicNames(topics, link.topicIds).join(', ')
-                                        : t('registration.link.noTopic'),
-                                    process ? processLabel(process, t) : '',
-                                ].filter(Boolean);
-                                return (
-                                    <li
-                                        key={link.id}
-                                        className={styles.row}
-                                        data-testid={`registration-link-${link.id}`}
-                                    >
-                                        <span className={styles.rowText}>
-                                            <strong>{link.name || t('registration.link.unnamed')}</strong>
-                                            <span className={styles.help}>{details.join(', ')}</span>
+                            {links.map((link) => (
+                                <li key={link.id} className={styles.row} data-testid={`registration-link-${link.id}`}>
+                                    <span className={styles.rowText}>
+                                        <strong>{link.name || t('registration.link.unnamed')}</strong>
+                                        <span className={styles.help}>
+                                            {[
+                                                linkPath(link, allLinksOf(draft)),
+                                                link.agencyName ?? t('registration.link.anyAgency'),
+                                                link.topicIds.length > 0
+                                                    ? topicNames(topics, link.topicIds).join(', ')
+                                                    : t('registration.link.noTopic'),
+                                            ].join(', ')}
                                         </span>
-                                        <IconButton
-                                            icon={<EditOutlined />}
-                                            size={40}
-                                            ariaLabel={t('registration.links.edit', { name: link.name })}
-                                            onClick={() =>
-                                                process && setOpenLink({ link, processId: process.id, isNew: false })
-                                            }
-                                        />
-                                        <IconButton
-                                            icon={<DeleteOutline />}
-                                            size={40}
-                                            ariaLabel={t('registration.links.remove', { name: link.name })}
-                                            onClick={() => setRemoving(link)}
-                                        />
-                                    </li>
-                                );
-                            })}
+                                    </span>
+                                    <IconButton
+                                        icon={<EditOutlined />}
+                                        size={40}
+                                        ariaLabel={t('registration.links.edit', { name: link.name })}
+                                        onClick={() => setOpenLink({ link, isNew: false })}
+                                    />
+                                    <IconButton
+                                        icon={<DeleteOutline />}
+                                        size={40}
+                                        ariaLabel={t('registration.links.remove', { name: link.name })}
+                                        onClick={() => setRemoving(link)}
+                                    />
+                                </li>
+                            ))}
                         </ul>
                     )}
                 </div>
             </Card>
 
+            <div className={styles.saveBar} data-testid="registration-save-bar">
+                <span className={styles.help}>
+                    {dirty ? t('registration.process.unsaved') : t('registration.process.saved')}
+                </span>
+                <div className={styles.footer}>
+                    <M3Button variant="text" disabled={!dirty} onClick={() => setDraft(journeys)}>
+                        {t('registration.action.discard')}
+                    </M3Button>
+                    <M3Button
+                        variant="filled"
+                        loading={saving}
+                        disabled={!dirty || editing}
+                        onClick={() => saveNow(draft)}
+                    >
+                        {t('registration.action.save')}
+                    </M3Button>
+                </div>
+            </div>
+
             {openLink && (
                 <LinkDialog
                     link={openLink.link}
-                    processId={openLink.processId}
+                    processId={flowId}
                     isNew={openLink.isNew}
-                    journeys={journeys}
+                    journeys={draft}
                     topics={topics}
                     agencies={agencies}
-                    saving={workspace.saving}
-                    notice={failure}
-                    onSave={async (link, processId) => {
-                        if ((await apply(saveLink(journeys, link, processId))).ok) setOpenLink(undefined);
+                    saving={saving}
+                    notice={failureNotice}
+                    onSave={async (link) => {
+                        if (await saveNow(saveLink(draft, link, flowId))) setOpenLink(undefined);
                     }}
                     onClose={() => {
-                        workspace.dismissFailure();
+                        onDismissFailure();
                         setOpenLink(undefined);
                     }}
                 />
@@ -212,16 +290,47 @@ export const RegistrationSettings = ({ store }: { store?: JourneyStore }) => {
                 <Modal
                     titleKey="registration.links.removeTitle"
                     contentKey="registration.links.removeText"
-                    contentKeyOptions={{ name: removing.name, path: linkPath(removing, allLinksOf(journeys)) }}
+                    contentKeyOptions={{ name: removing.name, path: linkPath(removing, allLinksOf(draft)) }}
                     okLabelKey="registration.links.removeConfirm"
                     cancelLabelKey="registration.action.cancel"
                     onConfirm={async () => {
-                        await apply(removeLink(journeys, removing.id));
+                        await saveNow(removeLink(draft, removing.id));
                         setRemoving(undefined);
                     }}
                     onClose={() => setRemoving(undefined)}
                 />
             )}
         </div>
+    );
+};
+
+export const RegistrationSettings = ({ store }: { store?: JourneyStore }) => {
+    const { t } = useTranslation();
+    const { status, topics, agencies, workspace, save } = useRegistration(store);
+
+    if (status === 'loading') return <Spinner />;
+    const flow = status === 'ready' ? defaultProcessOf(workspace.journeys) : undefined;
+    if (status !== 'ready' || !flow) {
+        return (
+            <p className={styles.help} role="alert">
+                {t(status === 'forbidden' ? 'registration.noAccess' : 'registration.notLoaded')}
+            </p>
+        );
+    }
+    const versions = workspace.base.stored.map((entry) => entry.version).join('.');
+    return (
+        <FlowEditor
+            key={versions}
+            journeys={workspace.journeys}
+            base={workspace.base}
+            flowId={flow.id}
+            topics={topics}
+            agencies={agencies}
+            saving={workspace.saving}
+            failure={workspace.failure}
+            onSave={async (next, base) => (await save(next, base)).ok}
+            onReload={workspace.reload}
+            onDismissFailure={workspace.dismissFailure}
+        />
     );
 };

@@ -8,8 +8,7 @@ import { FloatingLabelInput } from '../FloatingLabelInput';
 import { InputChipPicker } from '../InputChipPicker';
 import { allLinksOf, linkPath, type Journey, type JourneyLink, type JourneyTopic } from '../Journeys/journey';
 import { useDiscardGuard } from '../Journeys/useDiscardGuard';
-import { processesOf } from './registration';
-import { processLabel, type AgencyChoice } from './useRegistration';
+import type { AgencyChoice } from './useRegistration';
 import styles from './styles.module.scss';
 
 const popupContainer = (node: HTMLElement) => node.parentElement ?? document.body;
@@ -42,7 +41,7 @@ export const LinkDialog = ({
 }: LinkDialogProps) => {
     const { t } = useTranslation();
     const [link, setLink] = useState(initial);
-    const [processId, setProcessId] = useState(initialProcess);
+    const processId = initialProcess;
     const guard = useDiscardGuard({ link, processId }, { link: initial, processId: initialProcess }, onClose);
     const others = allLinksOf(journeys).filter((other) => other.id !== link.id);
 
@@ -113,17 +112,6 @@ export const LinkDialog = ({
                 <p className={styles.help}>
                     {link.topicIds.length === 1 ? t('registration.link.oneTopic') : t('registration.link.topicsHelp')}
                 </p>
-                <M3Select<string>
-                    aria-label={t('registration.link.process')}
-                    value={processId}
-                    options={processesOf(journeys).map((process) => ({
-                        value: process.id,
-                        label: processLabel(process, t),
-                    }))}
-                    onChange={(next: string) => setProcessId(next)}
-                    getPopupContainer={popupContainer}
-                />
-                <p className={styles.help}>{t('registration.link.processHelp')}</p>
             </div>
             {guard.confirm}
         </Modal>

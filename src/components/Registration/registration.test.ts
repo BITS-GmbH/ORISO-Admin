@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import { shippedJourneys, type Journey } from '../Journeys/journey';
 import {
     addableSteps,
+    asOneFlow,
     canDeleteProcess,
     createProcess,
     defaultProcessOf,
@@ -144,5 +145,16 @@ describe('saving a moved topic', () => {
         );
         expect(findProcess(next, standard.id)?.routes.registration).toEqual([21, 22]);
         expect(findProcess(next, 'other')?.routes.registration).toEqual([]);
+    });
+
+    it('folds other processes into the one registration flow', () => {
+        const [standard] = shippedJourneys([{ id: 1, name: 'a' }]);
+        const link = { id: 'l1', name: 'Link', slug: 'link', topicIds: [18] };
+        const other = { ...standard, id: 'other', number: 9, routes: { registration: [18], links: [link] } };
+        const flow = { ...standard, routes: { registration: [1], links: [] } };
+        const next = asOneFlow([flow, other], standard.id, [21, 22]);
+        expect(findProcess(next, standard.id)?.routes).toEqual({ registration: [21, 22], links: [link] });
+        expect(findProcess(next, 'other')?.routes).toEqual({ registration: [], links: [] });
+        expect(asOneFlow(next, standard.id, [21, 22])).toEqual(next);
     });
 });
