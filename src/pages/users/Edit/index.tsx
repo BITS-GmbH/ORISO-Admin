@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ThemeProvider } from '@mui/material/styles';
 import type { ValidateErrorEntity } from 'rc-field-form/lib/interface';
 import { useAdminFeedback } from '../../../hooks/useAdminFeedback';
 import { Card } from '../../../components/Card';
@@ -14,7 +13,7 @@ import {
     ConsultantSettingsFields,
     type ConsultantFieldName,
 } from '../../../components/ConsultantFields';
-import { orisoMuiTheme } from '../../../theme/orisoMuiTheme';
+import { OrisoMuiThemeProvider } from '../../../theme/OrisoMuiThemeProvider';
 import profileStyles from '../accountProfile.module.scss';
 import { Page } from '../../../components/Page';
 import { MuiSelectField, Option } from '../../../components/mui/MuiSelectField';
@@ -1026,7 +1025,12 @@ const UserEditForm = ({ id, typeOfUsers, can }: UserEditFormProps) => {
                     />
                 )}
                 {isReadOnly && (
-                    <Button type="text" className="admin-m3-text-button" onClick={() => setReadOnly(false)}>
+                    <Button
+                        type="text"
+                        className="admin-m3-text-button"
+                        onClick={() => setReadOnly(false)}
+                        data-tour-target="user-edit"
+                    >
                         {t('edit')}
                     </Button>
                 )}
@@ -1040,6 +1044,7 @@ const UserEditForm = ({ id, typeOfUsers, can }: UserEditFormProps) => {
                             className="admin-m3-text-button"
                             onClick={() => form.submit()}
                             disabled={submitted || savingContactRoles || storingNewPicture}
+                            data-tour-target="user-save"
                         >
                             {t('save')}
                         </Button>
@@ -1047,7 +1052,7 @@ const UserEditForm = ({ id, typeOfUsers, can }: UserEditFormProps) => {
                 )}
             </Page.BackWithActions>
 
-            <ThemeProvider theme={orisoMuiTheme}>
+            <OrisoMuiThemeProvider>
                 <Form
                     className={profileStyles.form}
                     disabled={isReadOnly || storingNewPicture}
@@ -1091,7 +1096,7 @@ const UserEditForm = ({ id, typeOfUsers, can }: UserEditFormProps) => {
                             singleData?.tenantId?.toString() || (userTenantId > 0 && userTenantId.toString()) || '',
                     }}
                 >
-                    <Row gutter={[20, 10]}>
+                    <Row gutter={[20, 10]} data-tour-target="user-form">
                         <Col xs={24} lg={12}>
                             <Card titleKey="agency.edit.general.general_information">
                                 <ConsultantPersonalFields
@@ -1297,7 +1302,7 @@ const UserEditForm = ({ id, typeOfUsers, can }: UserEditFormProps) => {
                         )}
                     />
                 )}
-            </ThemeProvider>
+            </OrisoMuiThemeProvider>
             {tenantMove && (
                 <ChangeTraegerDialog
                     consultantName={tenantMove.consultantName}
