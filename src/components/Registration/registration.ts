@@ -240,7 +240,7 @@ export const withFinder = (journey: Journey): Journey => {
 
 export type RegistrationHint = 'noCentre' | 'finderAndList';
 
-/** What the registration may lack, said when it is saved; none of it refuses the save. */
+/** What the registration lacks: without a block that finds a centre it cannot be saved (ADR-014 decision 5). */
 export const registrationHints = (journey: Journey): RegistrationHint[] => {
     const has = (core: string) => journey.phases.departure.some((step) => step.core === core);
     const hints: RegistrationHint[] = [];

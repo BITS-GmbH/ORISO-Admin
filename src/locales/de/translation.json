@@ -5180,6 +5180,6 @@
     "registration.agencyList.scopeAll": "Alle Beratungsstellen des Themas",
     "registration.agencyList.scopeWithoutPostcode": "Nur Beratungsstellen ohne Postleitzahl (bundesweit, online)",
     "registration.agencyList.autoSelectSingle": "Bei genau einer Beratungsstelle diese direkt wählen",
-    "registration.hint.noCentre": "Kein Baustein legt eine Beratungsstelle fest. Registrieren geht dann nur über den Link einer Stelle.",
+    "registration.hint.noCentre": "Kein Baustein findet eine Beratungsstelle. Fügen Sie „Beratungsstelle finden“ oder die „Beratungsstellen-Liste“ hinzu, damit Sie speichern können.",
     "registration.hint.finderAndList": "„Beratungsstelle finden“ und „Beratungsstellen-Liste“ stehen beide in der Registrierung; die Person wählt dann zweimal."
 }

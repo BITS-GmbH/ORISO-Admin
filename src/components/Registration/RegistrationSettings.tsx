@@ -108,6 +108,7 @@ const FlowEditor = ({
             .catch(() => snackbar.error({ message: t('registration.links.copyFailed') }));
     const viewedLink = links.find((link) => link.id === viewedLinkId);
     const hints = registrationHints(flow);
+    const findsNoCentre = hints.includes('noCentre');
     const saveNow = (next: Journey[]) => onSave(oneFlow(next), base);
 
     useEffect(() => {
@@ -305,7 +306,11 @@ const FlowEditor = ({
             </Card>
 
             {hints.length > 0 && (
-                <div className={styles.notice} role="status" data-testid="registration-hints">
+                <div
+                    className={findsNoCentre ? styles.warning : styles.notice}
+                    role={findsNoCentre ? 'alert' : 'status'}
+                    data-testid="registration-hints"
+                >
                     {hints.map((hint) => (
                         <p key={hint}>{t(`registration.hint.${hint}`)}</p>
                     ))}
@@ -322,7 +327,7 @@ const FlowEditor = ({
                     <M3Button
                         variant="filled"
                         loading={saving}
-                        disabled={!dirty || editing}
+                        disabled={!dirty || editing || findsNoCentre}
                         onClick={() => saveNow(draft)}
                     >
                         {t('registration.action.save')}
