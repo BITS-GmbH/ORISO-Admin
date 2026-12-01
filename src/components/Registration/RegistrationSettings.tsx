@@ -62,7 +62,7 @@ interface OpenLink {
 }
 
 /**
- * The registration as one flowchart of pages and the conditions between them (ADR-039), with the
+ * The registration as one flowchart of pages and the conditions between them (ADR-040), with the
  * links that enter it. It runs every offered topic; topic choices branch inside it.
  */
 const FlowEditor = ({

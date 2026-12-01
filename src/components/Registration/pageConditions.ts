@@ -1,7 +1,7 @@
 import type { LangMap } from '../ConversationModules/conversationModule';
 import type { Journey, JourneyPage, JourneyStep } from '../Journeys/journey';
 
-/** One test on something asked on an earlier page (ADR-039). */
+/** One test on something asked on an earlier page (ADR-040). */
 export type ConditionRule =
     | { kind: 'topic'; topicIds: number[] }
     | { kind: 'topics'; topicIds: number[] }
@@ -93,7 +93,7 @@ export const withoutStaleChoices = (journey: Journey, pages: JourneyPage[]): Jou
         return rules.length > 0 ? { ...page, when: { ...page.when, rules } } : { ...page, when: undefined };
     });
 
-/** While its condition holds, the registration offers only these centres (ADR-039). */
+/** While its condition holds, the registration offers only these centres (ADR-040). */
 export interface AgencyRule {
     id: string;
     when: PageCondition;

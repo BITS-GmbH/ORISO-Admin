@@ -51,7 +51,7 @@ const asksTopicFirst = (journey: Journey, pages: JourneyPage[]) => {
 
 /**
  * Asked first, the topic choice is page 1 and nothing else: there the topic decides which process
- * runs. Asked later (ADR-039) it is a block like any other.
+ * runs. Asked later (ADR-040) it is a block like any other.
  */
 const withTopicPageFirst = (journey: Journey, pages: JourneyPage[]): JourneyPage[] => {
     const topic = topicOf(journey);

@@ -250,7 +250,7 @@ export const registrationHints = (journey: Journey): RegistrationHint[] => {
 };
 
 /**
- * The registration is one flowchart (ADR-039): `flowId` runs every offered topic and holds every
+ * The registration is one flowchart (ADR-040): `flowId` runs every offered topic and holds every
  * link; other stored processes let go of theirs, so older data folds in on the next save.
  */
 export const asOneFlow = (journeys: Journey[], flowId: string, topicIds: number[]): Journey[] => {

@@ -97,9 +97,9 @@ const CORE_RULES: Record<CoreElementId, ElementRule> = {
     postcodeStats: { phases: ['departure'], types: MAIL },
     // The topic's centres without a postcode, e.g. nationwide or online ones (ORISO-Frontend#2526).
     agencyList: { phases: ['departure'], types: MAIL },
-    // Narrows the centres to those with a counsellor speaking the chosen language (ADR-039).
+    // Narrows the centres to those with a counsellor speaking the chosen language (ADR-040).
     language: { phases: ['departure'], types: MAIL },
-    // Fill the session's own fields: age, gender, and the topics besides the main one (ADR-039).
+    // Fill the session's own fields: age, gender, and the topics besides the main one (ADR-040).
     age: { phases: ['departure'], types: MAIL },
     gender: { phases: ['departure'], types: MAIL },
     topics: { phases: ['departure'], types: MAIL },
@@ -317,7 +317,7 @@ export interface Journey {
     routes: JourneyRoutes;
     /** The check-in grouped into pages; without it every check-in step is a page of its own. */
     pages?: JourneyPage[];
-    /** Rules that narrow the centres by answers (ADR-039). */
+    /** Rules that narrow the centres by answers (ADR-040). */
     agencyRules?: AgencyRule[];
 }
 
@@ -332,7 +332,7 @@ export interface JourneyPage {
     id: string;
     title: LangMap;
     stepIds: string[];
-    /** Shown only while this holds (ADR-039); without it always. */
+    /** Shown only while this holds (ADR-040); without it always. */
     when?: PageCondition;
 }
 
@@ -654,7 +654,7 @@ export const firstFreeIndex = (steps: JourneyStep[]) => (steps[0]?.core === 'top
  */
 /**
  * `topicLater`: the registration process that runs every topic may ask for the topic after other
- * blocks (ADR-039); the problems ticked before then narrow the topic choice.
+ * blocks (ADR-040); the problems ticked before then narrow the topic choice.
  */
 export const hasValidOrder = (steps: JourneyStep[], topicLater = false) => {
     const topic = steps.findIndex((step) => step.core === 'topic');
