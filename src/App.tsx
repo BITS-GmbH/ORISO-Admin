@@ -16,6 +16,7 @@ import { useUserPermissions } from './hooks/useUserPermission';
 import { PermissionAction } from './enums/PermissionAction';
 import { Resource } from './enums/Resource';
 import { getDefaultSettingsPath } from './constants/settingsTabs';
+import { runtimeConfig } from './config/runtimeConfig';
 import { TenantFavicon } from './components/TenantFavicon/TenantFavicon';
 import { ReleaseToggle } from './enums/ReleaseToggle';
 import { useReleasesToggle } from './hooks/useReleasesToggle.hook';
@@ -48,6 +49,8 @@ import {
     LazyCounsellorInvitesTab,
     LazyErstantwortSettingsPage,
     LazyGreetingSettingsPage,
+    LazyRegistrationSettingsPage,
+    LazyRegistrationProcessPage,
     LazyGeneralSettingsPage,
     LazyGeneralTenantSettings,
     LazyGlobalLoginSettingsPage,
@@ -171,6 +174,16 @@ export const App = () => {
             path: `${routePathNames.themeSettings}/greeting`,
             allowed: isSuperAdmin && can(PermissionAction.Update, Resource.Tenant),
             page: <LazyGreetingSettingsPage />,
+        },
+        {
+            path: `${routePathNames.themeSettings}/registration`,
+            allowed: isSuperAdmin && can(PermissionAction.Update, Resource.Tenant) && runtimeConfig.journeysEnabled,
+            page: <LazyRegistrationSettingsPage />,
+        },
+        {
+            path: `${routePathNames.themeSettings}/registration/:processId`,
+            allowed: isSuperAdmin && can(PermissionAction.Update, Resource.Tenant) && runtimeConfig.journeysEnabled,
+            page: <LazyRegistrationProcessPage />,
         },
         {
             path: `${routePathNames.themeSettings}/erstantwort`,

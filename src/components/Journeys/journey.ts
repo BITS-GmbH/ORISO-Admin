@@ -1,3 +1,4 @@
+import type { AgencyRule, PageCondition } from '../Registration/pageConditions';
 import {
     CONVERSATION_TYPES,
     MODULE_LANGUAGES,
@@ -50,6 +51,12 @@ export const CORE_ELEMENTS = [
     'topic',
     'postcode',
     'agency',
+    'language',
+    'age',
+    'gender',
+    'topics',
+    'postcodeStats',
+    'agencyList',
     'username',
     'consent',
     'email',
@@ -80,10 +87,22 @@ const ALL: readonly ConversationType[] = CONVERSATION_TYPES;
 const CORE_RULES: Record<CoreElementId, ElementRule> = {
     // Always first: in the registration the topic picks the journey (Frank, 2026-11-18).
     topic: { phases: ['departure'], types: COUNSELLING, must: true },
+    // Before "Beratungsstelle finden" asked the postcode itself, a step of its own; kept for stored
+    // journeys, never offered (ORISO-Frontend#2526).
     postcode: { phases: ['departure'], types: MAIL },
-    // The postcode often finds several centres: the centre is fixed only by this step, or before it
-    // by a link or subdomain of its own (Frank, 2026-11-18).
-    agency: { phases: ['departure'], types: MAIL, keep: true },
+    // "Beratungsstelle finden": the postcode, then the centres that match it (ORISO-Frontend#2526).
+    agency: { phases: ['departure'], types: MAIL },
+    // The person's postcode for the statistics; it finds and filters nothing. Asked on a centre's
+    // own link, where the centre is fixed already (ORISO-Frontend#2526).
+    postcodeStats: { phases: ['departure'], types: MAIL },
+    // The topic's centres without a postcode, e.g. nationwide or online ones (ORISO-Frontend#2526).
+    agencyList: { phases: ['departure'], types: MAIL },
+    // Narrows the centres to those with a counsellor speaking the chosen language (ADR-040).
+    language: { phases: ['departure'], types: MAIL },
+    // Fill the session's own fields: age, gender, and the topics besides the main one (ADR-040).
+    age: { phases: ['departure'], types: MAIL },
+    gender: { phases: ['departure'], types: MAIL },
+    topics: { phases: ['departure'], types: MAIL },
     username: { phases: ['departure'], types: MAIL, must: true },
     consent: { phases: ['departure'], types: COUNSELLING, must: true },
     email: { phases: ['departure', 'flight'], types: MAIL },
@@ -264,6 +283,8 @@ export interface JourneyStep {
     profile?: BlockProfile;
     /** "Choose a topic" only: the topic is already set by the link, the screen is skipped. */
     preselected?: boolean;
+    /** "Beratungsstellen-Liste" only: which centres, and whether a single one is chosen at once. */
+    agencyList?: AgencyListSettings;
 }
 
 /** A link of its own. Its name is the label an enquiry carries in the inbox. */
@@ -275,6 +296,7 @@ export interface JourneyLink {
     topicIds: number[];
     /** Preselected Beratungsstelle; without one the person is matched as in the registration. */
     agencyName?: string;
+    agencyId?: number;
 }
 
 export interface JourneyRoutes {
@@ -293,11 +315,32 @@ export interface Journey {
     /** Whether the answers of the arrival are stored without the conversation. */
     survey: { anonymous: boolean };
     routes: JourneyRoutes;
+    /** The check-in grouped into pages; without it every check-in step is a page of its own. */
+    pages?: JourneyPage[];
+    /** Rules that narrow the centres by answers (ADR-040). */
+    agencyRules?: AgencyRule[];
+}
+
+export interface AgencyListSettings {
+    /** All centres of the topic, or only those without a postcode (nationwide, online). */
+    scope: 'all' | 'withoutPostcode';
+    /** With exactly one centre in the list: choose it without asking. */
+    autoSelectSingle: boolean;
+}
+
+export interface JourneyPage {
+    id: string;
+    title: LangMap;
+    stepIds: string[];
+    /** Shown only while this holds (ADR-040); without it always. */
+    when?: PageCondition;
 }
 
 export interface JourneyTopic {
     id: number;
     name: string;
+    /** False for a topic switched off: kept where it is, no longer offered. */
+    active?: boolean;
 }
 
 // ---- shipped texts ----------------------------------------------------------------------------
@@ -318,6 +361,33 @@ const CORE_TEXTS: Record<CoreElementId, { title: LangMap; description: LangMap }
         ),
     },
     agency: {
+        title: l('Beratungsstelle wählen', 'Choose a counselling centre'),
+        description: l('Wählen Sie eine Beratungsstelle aus der Liste.', 'Choose a counselling centre from the list.'),
+    },
+    language: {
+        title: l('Sprache', 'Language'),
+        description: l(
+            'In welcher Sprache möchten Sie beraten werden?',
+            'In which language would you like to be counselled?',
+        ),
+    },
+    age: {
+        title: l('Wie alt sind Sie?', 'How old are you?'),
+        description: {},
+    },
+    gender: {
+        title: l('Was ist Ihr Geschlecht?', 'What is your gender?'),
+        description: {},
+    },
+    topics: {
+        title: l('Welche Probleme liegen Ihrer Meinung nach vor?', 'Which problems do you think there are?'),
+        description: l('Mehrfachauswahl möglich.', 'You can choose several.'),
+    },
+    postcodeStats: {
+        title: l('Wo wohnen Sie?', 'Where do you live?'),
+        description: l('Ihre Postleitzahl, nur für die Statistik.', 'Your postcode, for the statistics only.'),
+    },
+    agencyList: {
         title: l('Beratungsstelle wählen', 'Choose a counselling centre'),
         description: l('Wählen Sie eine Beratungsstelle aus der Liste.', 'Choose a counselling centre from the list.'),
     },
@@ -582,11 +652,23 @@ export const firstFreeIndex = (steps: JourneyStep[]) => (steps[0]?.core === 'top
  * The order the registration depends on: the topic first, and the postcode before the
  * Beratungsstelle, because the postcode finds the centres to choose from.
  */
-export const hasValidOrder = (steps: JourneyStep[]) => {
+/**
+ * `topicLater`: the registration process that runs every topic may ask for the topic after other
+ * blocks (ADR-040); the problems ticked before then narrow the topic choice.
+ */
+export const hasValidOrder = (steps: JourneyStep[], topicLater = false) => {
     const topic = steps.findIndex((step) => step.core === 'topic');
+    const topics = steps.findIndex((step) => step.core === 'topics');
     const postcode = steps.findIndex((step) => step.core === 'postcode');
     const agency = steps.findIndex((step) => step.core === 'agency');
-    if (topic > 0) return false;
+    const language = steps.findIndex((step) => step.core === 'language');
+    const agencyList = steps.findIndex((step) => step.core === 'agencyList');
+    if (topic > 0 && !topicLater) return false;
+    if (topic >= 0 && topics > topic) return false;
+    if (language >= 0 && agencyList >= 0 && language > agencyList) return false;
+    // Both search the topic's centres, so the topic comes first.
+    if (topic >= 0 && ((agency >= 0 && agency < topic) || (agencyList >= 0 && agencyList < topic))) return false;
+    if (language >= 0 && agency >= 0 && language > agency) return false;
     return postcode < 0 || agency < 0 || postcode < agency;
 };
 

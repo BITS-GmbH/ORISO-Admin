@@ -1,0 +1,692 @@
+@use '../../styles/muiSpacing' as mui;
+
+$outline: var(--m3-outline-variant, #c4c7c7);
+$route: var(--m3-outline, #747878);
+$muted: var(--m3-on-surface-variant, #444748);
+$text: var(--m3-on-surface, #1b1b1c);
+$error: var(--m3-error, #ba1a1a);
+
+.page,
+.cardBody,
+.dialogBody {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: mui.$mui-unit * 2;
+}
+
+.page {
+    gap: mui.$mui-unit * 3;
+}
+
+.help {
+    margin: 0;
+    color: $muted;
+    font-size: 14px;
+    letter-spacing: 0.25px;
+    line-height: 20px;
+}
+
+.rows,
+.steps {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    margin: 0;
+    gap: mui.$mui-unit;
+    list-style: none;
+}
+
+.row,
+.step {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    padding: mui.$mui-unit * 1.5 mui.$mui-unit * 2;
+    border: 1px solid $outline;
+    border-radius: 12px;
+    color: $text;
+    gap: mui.$mui-unit * 1.5;
+}
+
+.rowText,
+.stepText {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    overflow-wrap: anywhere;
+}
+
+.stepNumber {
+    flex: 0 0 auto;
+    color: $muted;
+    font-variant-numeric: tabular-nums;
+}
+
+.stepBadge {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    padding: 2px mui.$mui-unit;
+    border: 1px solid $route;
+    border-radius: 8px;
+    color: $muted;
+    font-size: 12px;
+    gap: 4px;
+}
+
+.rowActions {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+}
+
+.block {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding: mui.$mui-unit * 2;
+    border: 1px solid $outline;
+    border-radius: 12px;
+    gap: mui.$mui-unit * 1.5;
+}
+
+.blockTitle {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+}
+
+.notice,
+.warning {
+    display: flex;
+    flex-direction: column;
+    padding: mui.$mui-unit * 1.5 mui.$mui-unit * 2;
+    border: 1px solid $outline;
+    border-left: 4px solid $route;
+    border-radius: 12px;
+    color: $text;
+    gap: mui.$mui-unit;
+
+    p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 20px;
+    }
+}
+
+.warning {
+    border-left-color: $error;
+}
+
+.noticeTitle {
+    font-weight: 600;
+}
+
+.footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: mui.$mui-unit;
+}
+
+@media (max-width: 600px) {
+    .step {
+        flex-wrap: wrap;
+    }
+}
+
+.rowButton {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    padding: mui.$mui-unit * 1.5 mui.$mui-unit * 2;
+    border: 1px solid $outline;
+    border-radius: 12px;
+    background: none;
+    color: $text;
+    cursor: pointer;
+    font: inherit;
+    gap: mui.$mui-unit * 1.5;
+    text-align: left;
+
+    &:hover {
+        background: color-mix(in srgb, var(--m3-primary, #a5000a) 5%, transparent);
+    }
+
+    &:focus-visible {
+        outline: var(--admin-focus-ring-width, 2px) solid var(--admin-focus-ring-color, #a5000a);
+        outline-offset: 2px;
+    }
+
+    strong {
+        display: inline-flex;
+        align-items: center;
+        gap: mui.$mui-unit;
+    }
+}
+
+.processSelect {
+    width: 220px;
+    flex: 0 0 auto;
+}
+
+.stepItem {
+    display: flex;
+    flex-direction: column;
+    gap: mui.$mui-unit;
+}
+
+.stepEditor {
+    display: flex;
+    flex-direction: column;
+    padding: mui.$mui-unit * 2;
+    border: 1px solid $route;
+    border-radius: 12px;
+    margin-left: mui.$mui-unit * 3;
+    gap: mui.$mui-unit * 1.5;
+}
+
+.usedBy {
+    display: flex;
+    flex-direction: column;
+    gap: mui.$mui-unit * 0.5;
+}
+
+.danger {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: mui.$mui-unit * 2;
+    border-top: 1px solid $outline;
+    gap: mui.$mui-unit * 0.5;
+}
+
+@media (max-width: 600px) {
+    .row {
+        flex-wrap: wrap;
+    }
+
+    .processSelect {
+        width: 100%;
+    }
+}
+
+.processPage {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: mui.$mui-unit * 2;
+}
+
+.builderLayout {
+    display: grid;
+    align-items: start;
+    gap: mui.$mui-unit * 3;
+    grid-template-columns: minmax(0, 1fr) 320px;
+}
+
+.builder {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: mui.$mui-unit * 2;
+}
+
+.builderPage {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding: mui.$mui-unit * 2;
+    border: 1px dashed $route;
+    border-radius: 16px;
+    gap: mui.$mui-unit * 1.5;
+}
+
+.builderPageSelected {
+    border-style: solid;
+    border-color: var(--m3-primary, #a5000a);
+}
+
+.pageHeader {
+    display: grid;
+    align-items: center;
+    gap: mui.$mui-unit * 1.5;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.pageNumber {
+    color: $muted;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.emptyPage {
+    padding: mui.$mui-unit * 2;
+    border: 1px dashed $outline;
+    border-radius: 12px;
+    color: $muted;
+    font-size: 14px;
+    text-align: center;
+}
+
+.dragHandle {
+    display: inline-flex;
+    width: 24px;
+    flex: 0 0 auto;
+    color: $muted;
+    cursor: grab;
+}
+
+.stepDragging {
+    opacity: 0.4;
+}
+
+.dropBefore {
+    box-shadow: 0 -3px 0 var(--m3-primary, #a5000a);
+}
+
+.preview {
+    position: sticky;
+    top: mui.$mui-unit * 2;
+    display: flex;
+    flex-direction: column;
+    gap: mui.$mui-unit;
+}
+
+.previewNav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: $muted;
+    font-size: 14px;
+}
+
+.phone {
+    overflow: hidden;
+    border: 8px solid $route;
+    border-radius: 32px;
+}
+
+@media (max-width: 1100px) {
+    .builderLayout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .preview {
+        position: static;
+    }
+}
+
+@media (max-width: 600px) {
+    .pageHeader {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.saveBar {
+    position: sticky;
+    z-index: 2;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: mui.$mui-unit * 1.5 mui.$mui-unit * 2;
+    border: 1px solid $outline;
+    border-radius: 16px;
+    background: var(--m3-surface-container, #f3f3f3);
+    gap: mui.$mui-unit;
+}
+
+.fixedPage {
+    border-style: solid;
+    background: color-mix(in srgb, var(--m3-on-surface, #1b1b1c) 4%, transparent);
+}
+
+.fixedPageHeader {
+    display: flex;
+    align-items: center;
+    color: $text;
+    gap: mui.$mui-unit * 1.5;
+}
+
+.previewFrame {
+    width: 100%;
+    height: 640px;
+    border: 0;
+    border-radius: 24px;
+    background: var(--m3-surface, #ffffff);
+}
+
+.builderStacked {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: mui.$mui-unit * 3;
+}
+
+.previewDesktop {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: mui.$mui-unit;
+}
+
+.previewDevices {
+    display: inline-flex;
+    margin-left: auto;
+}
+
+.desktop {
+    overflow: hidden;
+    border: 1px solid $route;
+    border-radius: 12px;
+
+    .previewFrame {
+        border-radius: 0;
+    }
+}
+
+.languageBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: mui.$mui-unit * 1.5;
+}
+
+.conditionEditor {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    padding: mui.$mui-unit * 2;
+    border: 1px solid $outline;
+    border-radius: 16px;
+    gap: mui.$mui-unit * 1.5;
+}
+
+.conditionRule {
+    display: flex;
+    flex-direction: column;
+    gap: mui.$mui-unit;
+}
+
+.conditionRuleHead {
+    display: grid;
+    align-items: center;
+    gap: mui.$mui-unit;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.conditionJoin {
+    color: $muted;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.routing {
+    display: flex;
+    flex-direction: column;
+    padding-top: mui.$mui-unit * 2;
+    border-top: 1px solid $outline;
+    margin-top: mui.$mui-unit * 2;
+    gap: mui.$mui-unit;
+
+    .blockTitle {
+        display: inline-flex;
+        align-items: center;
+        gap: mui.$mui-unit;
+    }
+}
+
+.routingList {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    margin: 0;
+    gap: mui.$mui-unit;
+    list-style: none;
+}
+
+.routingRule {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: mui.$mui-unit * 1.5 mui.$mui-unit * 2;
+    border: 1px solid $outline;
+    border-radius: 16px;
+    gap: mui.$mui-unit;
+}
+
+.flowCondition {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    padding: 4px mui.$mui-unit * 1.5;
+    border: 0;
+    border-radius: 999px;
+    background: var(--m3-secondary-container, #f6e7e5);
+    color: $text;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    gap: mui.$mui-unit * 0.75;
+    text-align: left;
+
+    svg {
+        flex-shrink: 0;
+        font-size: 18px;
+    }
+
+    &:focus-visible {
+        outline: var(--admin-focus-ring-width, 2px) solid var(--admin-focus-ring-color, #a5000a);
+        outline-offset: 2px;
+    }
+}
+
+.flowInsert {
+    display: flex;
+    flex-wrap: wrap;
+    padding: mui.$mui-unit 0 mui.$mui-unit * 2;
+    gap: mui.$mui-unit;
+
+    button {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px mui.$mui-unit * 1.25;
+        border: 1px dashed $route;
+        border-radius: 999px;
+        background: var(--m3-surface, #fff);
+        color: $muted;
+        cursor: pointer;
+        font: inherit;
+        font-size: 12px;
+        gap: 4px;
+
+        svg {
+            font-size: 16px;
+        }
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--m3-primary, #a5000a);
+            color: var(--m3-primary, #a5000a);
+        }
+    }
+}
+
+.canvasSection {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: mui.$mui-unit * 2;
+}
+
+.canvas {
+    position: relative;
+    display: grid;
+    align-items: start;
+    column-gap: mui.$mui-unit * 8;
+    grid-template-columns: minmax(220px, 320px) minmax(200px, 300px);
+    row-gap: mui.$mui-unit * 4;
+}
+
+.canvasLines {
+    position: absolute;
+    overflow: visible;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+    pointer-events: none;
+
+    path {
+        fill: none;
+        stroke: $route;
+        stroke-width: 1.5;
+    }
+
+    marker path {
+        fill: $route;
+        stroke: none;
+    }
+
+    text {
+        fill: $muted;
+        font-size: 11px;
+    }
+}
+
+.canvasLine_branch path,
+.canvasLine_rejoin path {
+    stroke: var(--m3-primary, #a5000a);
+    stroke-dasharray: 5 4;
+}
+
+.canvasNode {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding: mui.$mui-unit * 1.5 mui.$mui-unit * 2;
+    border: 1px solid $outline;
+    border-radius: 16px;
+    background: var(--m3-surface-container, #f3f3f3);
+    gap: mui.$mui-unit;
+}
+
+.canvasNodeBranch {
+    border-style: dashed;
+    border-color: var(--m3-primary, #a5000a);
+}
+
+.canvasNodeSelected {
+    border-color: var(--m3-primary, #a5000a);
+    box-shadow: 0 0 0 1px var(--m3-primary, #a5000a);
+}
+
+.canvasNodeHead {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $text;
+    cursor: pointer;
+    font: inherit;
+    gap: mui.$mui-unit * 0.75;
+    text-align: left;
+
+    svg {
+        font-size: 18px;
+    }
+
+    &:focus-visible {
+        outline: var(--admin-focus-ring-width, 2px) solid var(--admin-focus-ring-color, #a5000a);
+        outline-offset: 2px;
+    }
+}
+
+.canvasBlocks {
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 0 mui.$mui-unit * 2;
+    margin: 0;
+    color: $muted;
+    font-size: 13px;
+    gap: 2px;
+}
+
+.canvasNodeActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: mui.$mui-unit;
+}
+
+@media (max-width: 900px) {
+    .canvas {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .canvas > .canvasNode {
+        grid-column: 1 !important;
+    }
+
+    .canvasNodeBranch {
+        margin-left: mui.$mui-unit * 4;
+    }
+
+    .canvasLines {
+        display: none;
+    }
+}
+
+.canvasNode .flowCondition {
+    display: -webkit-box;
+    overflow: hidden;
+    border-radius: 12px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-height: 1.35;
+
+    svg {
+        margin-right: 4px;
+        vertical-align: -3px;
+    }
+}
+
+.linkUrl {
+    overflow-wrap: anywhere;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.875rem;
+}
+
+.canvasNodeSkipped {
+    opacity: 0.45;
+}
+
+.canvasNodeAdded {
+    border-style: dashed;
+}
+
+.canvasBlockDropped {
+    text-decoration: line-through;
+}
+
+.linkViewBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+}
